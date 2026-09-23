@@ -198,8 +198,10 @@ def leaderboard_card(board: str, entries: list[dict], button, user_id: int, limi
     return embed, [[switch, button("play", "Play", PRIMARY, user_id=user_id)]]
 
 
-def help_card(button, user_id: int, site_url: str, donation_url: str | None):
-    """Everything a start command would say. There is no start command."""
+def help_card(button, site_url: str, donation_url: str | None):
+    """Everything a start command would say. There is no start command.
+
+    The card is public, so its buttons belong to whoever presses them."""
     embed = discord.Embed(
         title="Singapore MRT trivia",
         description=(
@@ -261,5 +263,5 @@ def help_card(button, user_id: int, site_url: str, donation_url: str | None):
     links = [discord.ui.Button(label="Play in the browser", url=site_url)]
     if donation_url:
         links.append(discord.ui.Button(label="Buy Augy a Coffee", url=donation_url))
-    rows = [[button("play", "Play", PRIMARY, user_id=user_id), button("leaderboard", "Leaderboard", GREY, user_id=user_id)], links]
+    rows = [[button("play", "Play", PRIMARY), button("leaderboard", "Leaderboard", GREY)], links]
     return embed, rows

@@ -90,6 +90,20 @@ class Bot(discord.Client):
 
     async def on_ready(self) -> None:
         log.info("connected as %s, API at %s", self.user, self.config.site_url)
+        await self.show_guild_count()
+
+    async def on_guild_join(self, guild: discord.Guild) -> None:
+        await self.show_guild_count()
+
+    async def on_guild_remove(self, guild: discord.Guild) -> None:
+        await self.show_guild_count()
+
+    async def show_guild_count(self) -> None:
+        """The status line. Servers only: user installs are not guilds the bot
+        can see, so they do not count."""
+        count = len(self.guilds)
+        text = f"Quizzing the MRT in {count} guild{'' if count == 1 else 's'}"
+        await self.change_presence(activity=discord.CustomActivity(name=text))
 
     async def on_message(self, message: discord.Message) -> None:
         # Direct messages only; everything is a slash command or a button.
