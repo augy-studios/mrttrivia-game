@@ -1,7 +1,7 @@
 {
-    "name": "Template by UwU Apps",
-    "short_name": "UwU Template",
-    "description": "A simple template app; view live template at a glance!",
+    "name": "MRT Trivia by UwU Apps",
+    "short_name": "MRT Trivia",
+    "description": "MRT Trivia tests your knowledge of the Mass Rapid Transit system in Singapore.",
     "icons": [{
             "src": "templateicon1-192.png",
             "type": "image/png",
@@ -32,7 +32,7 @@
     "display": "standalone",
     "display_override": ["fullscreen", "minimal-ui", "window-controls-overlay"],
     "orientation": "any",
-    "id": "template",
+    "id": "mrttrivia",
     "dir": "ltr",
     "scope": "/",
     "lang": "en",
