@@ -80,6 +80,3 @@ Following the build order in `03-station-facts.md`:
 - [x] 3. Schema and seed, facts on top of `mrtguessr_stations`
 - [x] 4. Question generation, checked by eye (`scripts/sample-questions.mjs`)
 - [x] 5. The endpoints, the Telegram bot, the PWA, the Discord bot
-
-The manifest screenshots in `main-site/images/` are still the template's and
-should be replaced with the game.
