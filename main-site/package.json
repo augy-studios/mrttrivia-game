@@ -1,0 +1,10 @@
+{
+  "name": "mrttrivia",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MRT Trivia: the PWA and the game API, deployed on Vercel.",
+  "engines": {
+    "node": ">=18"
+  }
+}

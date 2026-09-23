@@ -1,16 +1,18 @@
 {
     "name": "MRT Trivia by UwU Apps",
     "short_name": "MRT Trivia",
-    "description": "MRT Trivia tests your knowledge of the Mass Rapid Transit system in Singapore.",
+    "description": "Singapore MRT trivia: old station names, opening years, and which line came first. Ten questions, four answers each, one tap.",
     "icons": [{
-            "src": "templateicon1-192.png",
+            "src": "/MTG-192.png",
             "type": "image/png",
-            "sizes": "192x192"
+            "sizes": "192x192",
+            "purpose": "any"
         },
         {
-            "src": "templateicon1-512.png",
+            "src": "/MTG-512.png",
             "type": "image/png",
-            "sizes": "512x512"
+            "sizes": "512x512",
+            "purpose": "any"
         }
     ],
     "screenshots": [{
@@ -22,13 +24,13 @@
         {
             "src": "/images/screenshot_2.png",
             "type": "image/png",
-            "sizes": "1920x1080",
+            "sizes": "1920x988",
             "form_factor": "wide"
         }
     ],
     "start_url": "/",
-    "theme_color": "#cfc",
-    "background_color": "#cfc",
+    "theme_color": "#ccffcc",
+    "background_color": "#ccffcc",
     "display": "standalone",
     "display_override": ["fullscreen", "minimal-ui", "window-controls-overlay"],
     "orientation": "any",
@@ -37,8 +39,8 @@
     "scope": "/",
     "lang": "en",
     "categories": [
-        "entertainment",
-        "lifestyle",
-        "utilities"
+        "games",
+        "education",
+        "travel"
     ]
 }

@@ -3,3 +3,6 @@
 # Allow crawling of all content, including search engine robots
 User-agent: *
 Allow: /
+Disallow: /api/
+
+Sitemap: https://mrttrivia.uwuapps.org/sitemap.xml

@@ -1,0 +1,4081 @@
+{
+ "stations": [
+  {
+   "name_en": "Admiralty",
+   "name_zh": "海军部",
+   "codes": [
+    "NS10"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1996-02-10",
+   "depth_m": null,
+   "former_names": [
+    "Woodlands East"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Admiralty MRT station",
+   "wikidata": "Q3267849",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Aljunied",
+   "name_zh": "阿裕尼",
+   "codes": [
+    "EW9"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1989-11-04",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Aljunied MRT station",
+   "wikidata": "Q3272290",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Ang Mo Kio",
+   "name_zh": "宏茂桥",
+   "codes": [
+    "NS16"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1987-11-07",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Ang Mo Kio MRT station",
+   "wikidata": "Q2266049",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bakau",
+   "name_zh": "码高",
+   "codes": [
+    "SE3"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Bangkit",
+   "name_zh": "万吉",
+   "codes": [
+    "BP9"
+   ],
+   "lines": [
+    "BP"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Bartley",
+   "name_zh": "巴特礼",
+   "codes": [
+    "CC12"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2009-05-28",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Bartley MRT station",
+   "wikidata": "Q1089462",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bayfront",
+   "name_zh": "海湾舫",
+   "codes": [
+    "CC34",
+    "DT16"
+   ],
+   "lines": [
+    "CC",
+    "DT"
+   ],
+   "opened_date": "2012-01-14",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Bayfront MRT station",
+   "wikidata": "Q1106644",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Bayshore",
+   "name_zh": "碧湾",
+   "codes": [
+    "TE29"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2024-06-23",
+   "depth_m": null,
+   "former_names": [
+    "Bedok Jetty"
+   ],
+   "structure": "underground",
+   "wikipedia": "Bayshore MRT station",
+   "wikidata": "Q18209994",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Beauty World",
+   "name_zh": "美世界",
+   "codes": [
+    "DT5"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2015-12-27",
+   "depth_m": null,
+   "former_names": [
+    "Anak Bukit",
+    "Seventh Mile"
+   ],
+   "structure": "underground",
+   "wikipedia": "Beauty World MRT station",
+   "wikidata": "Q4877913",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bedok",
+   "name_zh": "勿洛",
+   "codes": [
+    "EW5"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1989-11-04",
+   "depth_m": null,
+   "former_names": [
+    "Chai Chee"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Bedok MRT station",
+   "wikidata": "Q3272378",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bedok North",
+   "name_zh": "勿洛北",
+   "codes": [
+    "DT29"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": null,
+   "former_names": [
+    "Bedok Town Park"
+   ],
+   "structure": "underground",
+   "wikipedia": "Bedok North MRT station",
+   "wikidata": "Q4879344",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bedok Reservoir",
+   "name_zh": "勿洛蓄水池",
+   "codes": [
+    "DT30"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Bedok Reservoir MRT station",
+   "wikidata": "Q4879351",
+   "sources": {
+    "opened_date": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bencoolen",
+   "name_zh": "明古连",
+   "codes": [
+    "DT21"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": 43.0,
+   "former_names": [
+    "Waterloo"
+   ],
+   "structure": "underground",
+   "wikipedia": "Bencoolen MRT station",
+   "wikidata": "Q4886965",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bendemeer",
+   "name_zh": "明地迷亚",
+   "codes": [
+    "DT23"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": null,
+   "former_names": [
+    "Jalan Besar",
+    "Kallang Bahru"
+   ],
+   "structure": "underground",
+   "wikipedia": "Bendemeer MRT station",
+   "wikidata": "Q11005410",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bishan",
+   "name_zh": "碧山",
+   "codes": [
+    "NS17",
+    "CC15"
+   ],
+   "lines": [
+    "NS",
+    "CC"
+   ],
+   "opened_date": "1987-11-07",
+   "depth_m": null,
+   "former_names": [
+    "Kampong San Teng",
+    "San Teng"
+   ],
+   "structure": null,
+   "wikipedia": "Bishan MRT station",
+   "wikidata": "Q3234658",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Boon Keng",
+   "name_zh": "文庆",
+   "codes": [
+    "NE9"
+   ],
+   "lines": [
+    "NE"
+   ],
+   "opened_date": "2003-06-20",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Boon Keng MRT station",
+   "wikidata": "Q2512039",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Boon Lay",
+   "name_zh": "文礼",
+   "codes": [
+    "EW27"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1990-07-06",
+   "depth_m": null,
+   "former_names": [
+    "Jurong West"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Boon Lay MRT station",
+   "wikidata": "Q3272275",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Botanic Gardens",
+   "name_zh": "植物园",
+   "codes": [
+    "CC19",
+    "DT9"
+   ],
+   "lines": [
+    "CC",
+    "DT"
+   ],
+   "opened_date": "2011-10-08",
+   "depth_m": null,
+   "former_names": [
+    "Adam",
+    "Old University",
+    "Cluny Road"
+   ],
+   "structure": "underground",
+   "wikipedia": "Botanic Gardens MRT station",
+   "wikidata": "Q11117393",
+   "sources": {
+    "opened_date": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Braddell",
+   "name_zh": "布莱德",
+   "codes": [
+    "NS18"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1987-11-07",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Braddell MRT station",
+   "wikidata": "Q1914874",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bras Basah",
+   "name_zh": "百胜",
+   "codes": [
+    "CC2"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2010-04-17",
+   "depth_m": 35.0,
+   "former_names": [
+    "Museum"
+   ],
+   "structure": "underground",
+   "wikipedia": "Bras Basah MRT station",
+   "wikidata": "Q1089384",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bright Hill",
+   "name_zh": "光明山",
+   "codes": [
+    "TE7"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2021-08-28",
+   "depth_m": 20.0,
+   "former_names": [
+    "Sin Ming",
+    "Bishan Park"
+   ],
+   "structure": "underground",
+   "wikipedia": "Bright Hill MRT station",
+   "wikidata": "Q7521549",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Buangkok",
+   "name_zh": "万国",
+   "codes": [
+    "NE15"
+   ],
+   "lines": [
+    "NE"
+   ],
+   "opened_date": "2006-01-15",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Buangkok MRT station",
+   "wikidata": "Q3268520",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bugis",
+   "name_zh": "武吉士",
+   "codes": [
+    "EW12",
+    "DT14"
+   ],
+   "lines": [
+    "EW",
+    "DT"
+   ],
+   "opened_date": "1989-11-04",
+   "depth_m": null,
+   "former_names": [
+    "Rochore",
+    "Victoria"
+   ],
+   "structure": "underground",
+   "wikipedia": "Bugis MRT station",
+   "wikidata": "Q3268537",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Bukit Batok",
+   "name_zh": "武吉巴督",
+   "codes": [
+    "NS2"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1990-03-10",
+   "depth_m": null,
+   "former_names": [
+    "Bukit Batok South"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Bukit Batok MRT station",
+   "wikidata": "Q2057489",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bukit Gombak",
+   "name_zh": "武吉甘柏",
+   "codes": [
+    "NS3"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1990-03-10",
+   "depth_m": null,
+   "former_names": [
+    "Bukit Batok North"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Bukit Gombak MRT station",
+   "wikidata": "Q2246144",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Bukit Panjang",
+   "name_zh": "武吉班让",
+   "codes": [
+    "DT1",
+    "BP6"
+   ],
+   "lines": [
+    "DT",
+    "BP"
+   ],
+   "opened_date": "1999-11-06",
+   "depth_m": null,
+   "former_names": [
+    "Petir",
+    "Tenth Mile",
+    "Zhenghua"
+   ],
+   "structure": null,
+   "wikipedia": "Bukit Panjang MRT/LRT station",
+   "wikidata": "Q4265715",
+   "sources": {
+    "opened_date": "wikipedia",
+    "former_names": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Buona Vista",
+   "name_zh": "波那维斯达",
+   "codes": [
+    "EW21",
+    "CC22"
+   ],
+   "lines": [
+    "EW",
+    "CC"
+   ],
+   "opened_date": "1988-03-12",
+   "depth_m": null,
+   "former_names": [
+    "North Buona Vista"
+   ],
+   "structure": null,
+   "wikipedia": "Buona Vista MRT station",
+   "wikidata": "Q3272258",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Caldecott",
+   "name_zh": "加利谷",
+   "codes": [
+    "CC17",
+    "TE9"
+   ],
+   "lines": [
+    "CC",
+    "TE"
+   ],
+   "opened_date": "2011-10-08",
+   "depth_m": 35.0,
+   "former_names": [
+    "Thomson"
+   ],
+   "structure": "underground",
+   "wikipedia": "Caldecott MRT station",
+   "wikidata": "Q3521474",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Canberra",
+   "name_zh": "坎贝拉",
+   "codes": [
+    "NS12"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "2019-11-02",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Canberra MRT station",
+   "wikidata": "Q18209311",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Cantonment",
+   "name_zh": "广东民",
+   "codes": [
+    "CC31"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2026-07-12",
+   "depth_m": 28.0,
+   "former_names": [
+    "Old Railway",
+    "Spottiswoode Park"
+   ],
+   "structure": "underground",
+   "wikipedia": "Cantonment MRT station",
+   "wikidata": "Q19580291",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Cashew",
+   "name_zh": "凯秀",
+   "codes": [
+    "DT2"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2015-12-27",
+   "depth_m": null,
+   "former_names": [
+    "Chestnut",
+    "Hazel Park"
+   ],
+   "structure": "underground",
+   "wikipedia": "Cashew MRT station",
+   "wikidata": "Q1115504",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Changi Airport",
+   "name_zh": "樟宜机场",
+   "codes": [
+    "CG2"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "2002-02-08",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Changi Airport MRT station",
+   "wikidata": "Q3268527",
+   "sources": {
+    "opened_date": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Cheng Lim",
+   "name_zh": "振林",
+   "codes": [
+    "SW1"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Chinatown",
+   "name_zh": "牛车水",
+   "codes": [
+    "NE4",
+    "DT19"
+   ],
+   "lines": [
+    "NE",
+    "DT"
+   ],
+   "opened_date": "2003-06-20",
+   "depth_m": null,
+   "former_names": [
+    "People's Park"
+   ],
+   "structure": "underground",
+   "wikipedia": "Chinatown MRT station",
+   "wikidata": "Q3234439",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Chinese Garden",
+   "name_zh": "裕华园",
+   "codes": [
+    "EW25"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1988-11-05",
+   "depth_m": null,
+   "former_names": [
+    "Jurong Lake"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Chinese Garden MRT station",
+   "wikidata": "Q3272301",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Choa Chu Kang",
+   "name_zh": "蔡厝港",
+   "codes": [
+    "NS4",
+    "BP1"
+   ],
+   "lines": [
+    "NS",
+    "BP"
+   ],
+   "opened_date": "1990-03-10",
+   "depth_m": null,
+   "former_names": [
+    "Bukit Panjang"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Choa Chu Kang MRT/LRT station",
+   "wikidata": "Q2236720",
+   "sources": {
+    "opened_date": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "City Hall",
+   "name_zh": "政府大厦",
+   "codes": [
+    "NS25",
+    "EW13"
+   ],
+   "lines": [
+    "NS",
+    "EW"
+   ],
+   "opened_date": "1987-12-12",
+   "depth_m": 22.0,
+   "former_names": [
+    "St. Andrew's"
+   ],
+   "structure": "underground",
+   "wikipedia": "City Hall MRT station",
+   "wikidata": "Q1901870",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Clarke Quay",
+   "name_zh": "克拉码头",
+   "codes": [
+    "NE5"
+   ],
+   "lines": [
+    "NE"
+   ],
+   "opened_date": "2003-06-20",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Clarke Quay MRT station",
+   "wikidata": "Q2012051",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Clementi",
+   "name_zh": "金文泰",
+   "codes": [
+    "EW23"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1988-03-12",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Clementi MRT station",
+   "wikidata": "Q3272296",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Commonwealth",
+   "name_zh": "联邦",
+   "codes": [
+    "EW20"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1988-03-12",
+   "depth_m": null,
+   "former_names": [
+    "Queenstown"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Commonwealth MRT station",
+   "wikidata": "Q3272345",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Compassvale",
+   "name_zh": "康埔桦",
+   "codes": [
+    "SE1"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Coral Edge",
+   "name_zh": "珊瑚",
+   "codes": [
+    "PE3"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Cove",
+   "name_zh": "海湾",
+   "codes": [
+    "PE1"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Dakota",
+   "name_zh": "达科达",
+   "codes": [
+    "CC8"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2010-04-17",
+   "depth_m": null,
+   "former_names": [
+    "Tanjong Katong"
+   ],
+   "structure": "underground",
+   "wikipedia": "Dakota MRT station",
+   "wikidata": "Q1089352",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Damai",
+   "name_zh": "达迈",
+   "codes": [
+    "PE7"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": "Damai LRT station",
+   "wikidata": "Q5211922",
+   "sources": {}
+  },
+  {
+   "name_en": "Dhoby Ghaut",
+   "name_zh": "多美歌",
+   "codes": [
+    "NS24",
+    "NE6",
+    "CC1"
+   ],
+   "lines": [
+    "NS",
+    "NE",
+    "CC"
+   ],
+   "opened_date": "1987-12-12",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Dhoby Ghaut MRT station",
+   "wikidata": "Q3234475",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Dover",
+   "name_zh": "杜弗",
+   "codes": [
+    "EW22"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "2001-10-18",
+   "depth_m": null,
+   "former_names": [
+    "Singapore Polytechnic"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Dover MRT station",
+   "wikidata": "Q3272303",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Downtown",
+   "name_zh": "市中心",
+   "codes": [
+    "DT17"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2013-12-22",
+   "depth_m": null,
+   "former_names": [
+    "Landmark"
+   ],
+   "structure": "underground",
+   "wikipedia": "Downtown MRT station",
+   "wikidata": "Q5303492",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Esplanade",
+   "name_zh": "滨海中心",
+   "codes": [
+    "CC3"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2010-04-17",
+   "depth_m": null,
+   "former_names": [
+    "Convention Centre",
+    "War Memorial"
+   ],
+   "structure": "underground",
+   "wikipedia": "Esplanade MRT station",
+   "wikidata": "Q1089392",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Eunos",
+   "name_zh": "友诺士",
+   "codes": [
+    "EW7"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1989-11-04",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Eunos MRT station",
+   "wikidata": "Q3272360",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Expo",
+   "name_zh": "博覽",
+   "codes": [
+    "DT35",
+    "CG1"
+   ],
+   "lines": [
+    "DT",
+    "EW"
+   ],
+   "opened_date": "2001-01-10",
+   "depth_m": 25.0,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": "Expo MRT station",
+   "wikidata": "Q3268514",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Fajar",
+   "name_zh": "法嘉",
+   "codes": [
+    "BP10"
+   ],
+   "lines": [
+    "BP"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Farmway",
+   "name_zh": "农道",
+   "codes": [
+    "SW2"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Farrer Park",
+   "name_zh": "花拉公园",
+   "codes": [
+    "NE8"
+   ],
+   "lines": [
+    "NE"
+   ],
+   "opened_date": "2003-06-20",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Farrer Park MRT station",
+   "wikidata": "Q612284",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Farrer Road",
+   "name_zh": "花拉路",
+   "codes": [
+    "CC20"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2011-10-08",
+   "depth_m": null,
+   "former_names": [
+    "Farrer",
+    "Woollerton"
+   ],
+   "structure": "underground",
+   "wikipedia": "Farrer Road MRT station",
+   "wikidata": "Q3524122",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Fernvale",
+   "name_zh": "芬微",
+   "codes": [
+    "SW5"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Fort Canning",
+   "name_zh": "福康宁",
+   "codes": [
+    "DT20"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": 43.0,
+   "former_names": [
+    "River Valley"
+   ],
+   "structure": "underground",
+   "wikipedia": "Fort Canning MRT station",
+   "wikidata": "Q3524382",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Gardens by the Bay",
+   "name_zh": "滨海湾花园",
+   "codes": [
+    "TE22"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2022-11-13",
+   "depth_m": null,
+   "former_names": [
+    "Marina Barrage",
+    "Marina Gardens"
+   ],
+   "structure": "underground",
+   "wikipedia": "Gardens by the Bay MRT station",
+   "wikidata": "Q5522477",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Geylang Bahru",
+   "name_zh": "芽笼峇鲁",
+   "codes": [
+    "DT24"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": null,
+   "former_names": [
+    "Kallang Bahru",
+    "Kolam Ayer"
+   ],
+   "structure": "underground",
+   "wikipedia": "Geylang Bahru MRT station",
+   "wikidata": "Q5554997",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Great World",
+   "name_zh": "大世界",
+   "codes": [
+    "TE15"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2022-11-13",
+   "depth_m": null,
+   "former_names": [
+    "Kim Seng",
+    "River Valley"
+   ],
+   "structure": "underground",
+   "wikipedia": "Great World MRT station",
+   "wikidata": "Q5600268",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Gul Circle",
+   "name_zh": "卡尔圈",
+   "codes": [
+    "EW30"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "2017-06-18",
+   "depth_m": null,
+   "former_names": [
+    "Tuas"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Gul Circle MRT station",
+   "wikidata": "Q5617139",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "HarbourFront",
+   "name_zh": "港湾",
+   "codes": [
+    "NE1",
+    "CC29"
+   ],
+   "lines": [
+    "NE",
+    "CC"
+   ],
+   "opened_date": "2003-06-20",
+   "depth_m": null,
+   "former_names": [
+    "World Trade Centre"
+   ],
+   "structure": "underground",
+   "wikipedia": "HarbourFront MRT station",
+   "wikidata": "Q3272355",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Havelock",
+   "name_zh": "合乐",
+   "codes": [
+    "TE16"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2022-11-13",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Havelock MRT station",
+   "wikidata": "Q5683584",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Haw Par Villa",
+   "name_zh": "虎豹别墅",
+   "codes": [
+    "CC25"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2011-10-08",
+   "depth_m": null,
+   "former_names": [
+    "West Coast"
+   ],
+   "structure": "underground",
+   "wikipedia": "Haw Par Villa MRT station",
+   "wikidata": "Q3524310",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Hillview",
+   "name_zh": "山景",
+   "codes": [
+    "DT3"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2015-12-27",
+   "depth_m": null,
+   "former_names": [
+    "Dairy Farm",
+    "Upper Bukit Timah"
+   ],
+   "structure": "underground",
+   "wikipedia": "Hillview MRT station",
+   "wikidata": "Q3521438",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Holland Village",
+   "name_zh": "荷兰村",
+   "codes": [
+    "CC21"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2011-10-08",
+   "depth_m": null,
+   "former_names": [
+    "Holland",
+    "Chip Bee"
+   ],
+   "structure": "underground",
+   "wikipedia": "Holland Village MRT station",
+   "wikidata": "Q1097460",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Hougang",
+   "name_zh": "后港",
+   "codes": [
+    "NE14"
+   ],
+   "lines": [
+    "NE"
+   ],
+   "opened_date": "2003-06-20",
+   "depth_m": 45.0,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Hougang MRT station",
+   "wikidata": "Q2057180",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Hume",
+   "name_zh": "谦道",
+   "codes": [
+    "DT4"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2025-02-28",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Hume MRT station",
+   "wikidata": "Q62004591",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Jalan Besar",
+   "name_zh": "惹兰勿刹",
+   "codes": [
+    "DT22"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": null,
+   "former_names": [
+    "Sungei Road"
+   ],
+   "structure": "underground",
+   "wikipedia": "Jalan Besar MRT station",
+   "wikidata": "Q11007149",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Jelapang",
+   "name_zh": "泽拉邦",
+   "codes": [
+    "BP12"
+   ],
+   "lines": [
+    "BP"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Joo Koon",
+   "name_zh": "裕群",
+   "codes": [
+    "EW29"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "2009-02-28",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Joo Koon MRT station",
+   "wikidata": "Q3271443",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Jurong East",
+   "name_zh": "裕廊东",
+   "codes": [
+    "NS1",
+    "EW24"
+   ],
+   "lines": [
+    "NS",
+    "EW"
+   ],
+   "opened_date": "1988-11-05",
+   "depth_m": null,
+   "former_names": [
+    "Jurong",
+    "Jurong Town"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Jurong East MRT station",
+   "wikidata": "Q3121386",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Kadaloor",
+   "name_zh": "卡达鲁",
+   "codes": [
+    "PE5"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Kaki Bukit",
+   "name_zh": "加基武吉",
+   "codes": [
+    "DT28"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Kaki Bukit MRT station",
+   "wikidata": "Q3524442",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Kallang",
+   "name_zh": "加冷",
+   "codes": [
+    "EW10"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1989-11-04",
+   "depth_m": null,
+   "former_names": [
+    "Geylang"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Kallang MRT station",
+   "wikidata": "Q3272369",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Kangkar",
+   "name_zh": "港脚",
+   "codes": [
+    "SE4"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Katong Park",
+   "name_zh": "加东公园",
+   "codes": [
+    "TE24"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2024-06-23",
+   "depth_m": 26.8,
+   "former_names": [
+    "Fort Road"
+   ],
+   "structure": "underground",
+   "wikipedia": "Katong Park MRT station",
+   "wikidata": "Q18387296",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Keat Hong",
+   "name_zh": "吉丰",
+   "codes": [
+    "BP3"
+   ],
+   "lines": [
+    "BP"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Kembangan",
+   "name_zh": "景万岸",
+   "codes": [
+    "EW6"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1989-11-04",
+   "depth_m": null,
+   "former_names": [
+    "Frankel"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Kembangan MRT station",
+   "wikidata": "Q3272325",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Kent Ridge",
+   "name_zh": "肯特岗",
+   "codes": [
+    "CC24"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2011-10-08",
+   "depth_m": null,
+   "former_names": [
+    "National University Hospital"
+   ],
+   "structure": "underground",
+   "wikipedia": "Kent Ridge MRT station",
+   "wikidata": "Q6391878",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Keppel",
+   "name_zh": "吉宝",
+   "codes": [
+    "CC30"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2026-07-12",
+   "depth_m": 20.0,
+   "former_names": [
+    "Keppel Harbour",
+    "Keppel Port"
+   ],
+   "structure": "underground",
+   "wikipedia": "Keppel MRT station",
+   "wikidata": "Q20983869",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Khatib",
+   "name_zh": "卡迪",
+   "codes": [
+    "NS14"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1988-12-20",
+   "depth_m": null,
+   "former_names": [
+    "Nee Soon South",
+    "Sembawang"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Khatib MRT station",
+   "wikidata": "Q2152805",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "King Albert Park",
+   "name_zh": "阿尔柏王园",
+   "codes": [
+    "DT6"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2015-12-27",
+   "depth_m": 50.0,
+   "former_names": [
+    "Blackmore",
+    "Bukit Timah"
+   ],
+   "structure": "underground",
+   "wikipedia": "King Albert Park MRT station",
+   "wikidata": "Q3524499",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Kovan",
+   "name_zh": "高文",
+   "codes": [
+    "NE13"
+   ],
+   "lines": [
+    "NE"
+   ],
+   "opened_date": "2003-06-20",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Kovan MRT station",
+   "wikidata": "Q2007528",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Kranji",
+   "name_zh": "克兰芝",
+   "codes": [
+    "NS7"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1996-02-10",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Kranji MRT station",
+   "wikidata": "Q2598513",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Kupang",
+   "name_zh": "古邦",
+   "codes": [
+    "SW3"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Labrador Park",
+   "name_zh": "拉柏多公园",
+   "codes": [
+    "CC27"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2011-10-08",
+   "depth_m": null,
+   "former_names": [
+    "Alexandra",
+    "Tanjong Berlayar"
+   ],
+   "structure": "underground",
+   "wikipedia": "Labrador Park MRT station",
+   "wikidata": "Q3521325",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Lakeside",
+   "name_zh": "湖畔",
+   "codes": [
+    "EW26"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1988-11-05",
+   "depth_m": null,
+   "former_names": [
+    "Corporation"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Lakeside MRT station",
+   "wikidata": "Q3272255",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Lavender",
+   "name_zh": "劳明达",
+   "codes": [
+    "EW11"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1989-11-04",
+   "depth_m": null,
+   "former_names": [
+    "Kallang",
+    "Crawford"
+   ],
+   "structure": "underground",
+   "wikipedia": "Lavender MRT station",
+   "wikidata": "Q3272337",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Layar",
+   "name_zh": "拉雅",
+   "codes": [
+    "SW6"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Lentor",
+   "name_zh": "伦多",
+   "codes": [
+    "TE5"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2021-08-28",
+   "depth_m": null,
+   "former_names": [
+    "Lentor Green",
+    "Teacher's Estate"
+   ],
+   "structure": "underground",
+   "wikipedia": "Lentor MRT station",
+   "wikidata": "Q6523392",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Little India",
+   "name_zh": "小印度",
+   "codes": [
+    "NE7",
+    "DT12"
+   ],
+   "lines": [
+    "NE",
+    "DT"
+   ],
+   "opened_date": "2003-06-20",
+   "depth_m": null,
+   "former_names": [
+    "Kandang Kerbau"
+   ],
+   "structure": "underground",
+   "wikipedia": "Little India MRT station",
+   "wikidata": "Q3194232",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Lorong Chuan",
+   "name_zh": "罗弄泉",
+   "codes": [
+    "CC14"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2009-05-28",
+   "depth_m": null,
+   "former_names": [
+    "Mei Hwan"
+   ],
+   "structure": "underground",
+   "wikipedia": "Lorong Chuan MRT station",
+   "wikidata": "Q1089345",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "MacPherson",
+   "name_zh": "麦波申",
+   "codes": [
+    "CC10",
+    "DT26"
+   ],
+   "lines": [
+    "CC",
+    "DT"
+   ],
+   "opened_date": "2010-04-17",
+   "depth_m": null,
+   "former_names": [
+    "Ubi"
+   ],
+   "structure": "underground",
+   "wikipedia": "MacPherson MRT station",
+   "wikidata": "Q1089389",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Marina Bay",
+   "name_zh": "滨海湾",
+   "codes": [
+    "NS27",
+    "CC33",
+    "TE20"
+   ],
+   "lines": [
+    "NS",
+    "CC",
+    "TE"
+   ],
+   "opened_date": "1989-11-04",
+   "depth_m": 40.0,
+   "former_names": [
+    "Marina South",
+    "Telok Ayer Basin"
+   ],
+   "structure": "underground",
+   "wikipedia": "Marina Bay MRT station",
+   "wikidata": "Q2292422",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Marina South Pier",
+   "name_zh": "滨海南码头",
+   "codes": [
+    "NS28"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "2014-11-23",
+   "depth_m": null,
+   "former_names": [
+    "Marina Pier"
+   ],
+   "structure": "underground",
+   "wikipedia": "Marina South Pier MRT station",
+   "wikidata": "Q3536328",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Marine Parade",
+   "name_zh": "马林百列",
+   "codes": [
+    "TE26"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2024-06-23",
+   "depth_m": 22.0,
+   "former_names": [
+    "Marine Parade Central"
+   ],
+   "structure": "underground",
+   "wikipedia": "Marine Parade MRT station",
+   "wikidata": "Q17611609",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Marine Terrace",
+   "name_zh": "马林台",
+   "codes": [
+    "TE27"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2024-06-23",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Marine Terrace MRT station",
+   "wikidata": "Q17611611",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Marsiling",
+   "name_zh": "马西岭",
+   "codes": [
+    "NS8"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1996-02-10",
+   "depth_m": null,
+   "former_names": [
+    "Woodlands West"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Marsiling MRT station",
+   "wikidata": "Q2346222",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Marymount",
+   "name_zh": "玛丽蒙",
+   "codes": [
+    "CC16"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2009-05-28",
+   "depth_m": null,
+   "former_names": [
+    "Shunfu",
+    "Pemimpin"
+   ],
+   "structure": "underground",
+   "wikipedia": "Marymount MRT station",
+   "wikidata": "Q1089474",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Mattar",
+   "name_zh": "玛达",
+   "codes": [
+    "DT25"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": null,
+   "former_names": [
+    "Merpati"
+   ],
+   "structure": "underground",
+   "wikipedia": "Mattar MRT station",
+   "wikidata": "Q11007759",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Maxwell",
+   "name_zh": "麦士威",
+   "codes": [
+    "TE18"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2022-11-13",
+   "depth_m": 31.0,
+   "former_names": [
+    "Neil Road",
+    "Ann Siang Hill"
+   ],
+   "structure": "underground",
+   "wikipedia": "Maxwell MRT station",
+   "wikidata": "Q6796128",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Mayflower",
+   "name_zh": "美华",
+   "codes": [
+    "TE6"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2021-08-28",
+   "depth_m": null,
+   "former_names": [
+    "Kebun Baru",
+    "Ang Mo Kio West"
+   ],
+   "structure": "underground",
+   "wikipedia": "Mayflower MRT station",
+   "wikidata": "Q15693078",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Meridian",
+   "name_zh": "丽园",
+   "codes": [
+    "PE2"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Mountbatten",
+   "name_zh": "蒙巴登",
+   "codes": [
+    "CC7"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2010-04-17",
+   "depth_m": null,
+   "former_names": [
+    "Old Airport Road",
+    "Guillemard"
+   ],
+   "structure": "underground",
+   "wikipedia": "Mountbatten MRT station",
+   "wikidata": "Q1089377",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Napier",
+   "name_zh": "纳比雅",
+   "codes": [
+    "TE12"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2022-11-13",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Napier MRT station",
+   "wikidata": "Q6964915",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Newton",
+   "name_zh": "纽顿",
+   "codes": [
+    "NS21",
+    "DT11"
+   ],
+   "lines": [
+    "NS",
+    "DT"
+   ],
+   "opened_date": "1987-12-12",
+   "depth_m": null,
+   "former_names": [
+    "Newton Circus"
+   ],
+   "structure": "underground",
+   "wikipedia": "Newton MRT station",
+   "wikidata": "Q2782342",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Nibong",
+   "name_zh": "尼蒙",
+   "codes": [
+    "PW5"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Nicoll Highway",
+   "name_zh": "尼诰大道",
+   "codes": [
+    "CC5"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2010-04-17",
+   "depth_m": 21.5,
+   "former_names": [
+    "Kampong Glam",
+    "Sultan Gate"
+   ],
+   "structure": "underground",
+   "wikipedia": "Nicoll Highway MRT station",
+   "wikidata": "Q4217206",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Novena",
+   "name_zh": "诺维娜",
+   "codes": [
+    "NS20"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1987-12-12",
+   "depth_m": null,
+   "former_names": [
+    "Thomson"
+   ],
+   "structure": "underground",
+   "wikipedia": "Novena MRT station",
+   "wikidata": "Q2404134",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Oasis",
+   "name_zh": "绿洲",
+   "codes": [
+    "PE6"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Orchard",
+   "name_zh": "乌节",
+   "codes": [
+    "NS22",
+    "TE14"
+   ],
+   "lines": [
+    "NS",
+    "TE"
+   ],
+   "opened_date": "1987-12-12",
+   "depth_m": null,
+   "former_names": [
+    "Scotts",
+    "Orchard Boulevard"
+   ],
+   "structure": "underground",
+   "wikipedia": "Orchard MRT station",
+   "wikidata": "Q2641398",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Orchard Boulevard",
+   "name_zh": "乌节大道",
+   "codes": [
+    "TE13"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2022-11-13",
+   "depth_m": null,
+   "former_names": [
+    "Tanglin",
+    "Grange Road"
+   ],
+   "structure": "underground",
+   "wikipedia": "Orchard Boulevard MRT station",
+   "wikidata": "Q7100179",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Outram Park",
+   "name_zh": "欧南园",
+   "codes": [
+    "EW16",
+    "NE3",
+    "TE17"
+   ],
+   "lines": [
+    "EW",
+    "NE",
+    "TE"
+   ],
+   "opened_date": "1987-12-12",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Outram Park MRT station",
+   "wikidata": "Q2524803",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Pasir Panjang",
+   "name_zh": "巴西班让",
+   "codes": [
+    "CC26"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2011-10-08",
+   "depth_m": null,
+   "former_names": [
+    "Bukit Chandu"
+   ],
+   "structure": "underground",
+   "wikipedia": "Pasir Panjang MRT station",
+   "wikidata": "Q7142160",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Pasir Ris",
+   "name_zh": "巴西立",
+   "codes": [
+    "EW1"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1989-12-16",
+   "depth_m": 47.0,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Pasir Ris MRT station",
+   "wikidata": "Q254212",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Paya Lebar",
+   "name_zh": "巴耶利峇",
+   "codes": [
+    "EW8",
+    "CC9"
+   ],
+   "lines": [
+    "EW",
+    "CC"
+   ],
+   "opened_date": "1989-11-04",
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": "Paya Lebar MRT station",
+   "wikidata": "Q3272113",
+   "sources": {
+    "opened_date": "wikidata"
+   }
+  },
+  {
+   "name_en": "Pending",
+   "name_zh": "秉定",
+   "codes": [
+    "BP8"
+   ],
+   "lines": [
+    "BP"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Petir",
+   "name_zh": "柏提",
+   "codes": [
+    "BP7"
+   ],
+   "lines": [
+    "BP"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Phoenix",
+   "name_zh": "凤凰",
+   "codes": [
+    "BP5"
+   ],
+   "lines": [
+    "BP"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Pioneer",
+   "name_zh": "先驱",
+   "codes": [
+    "EW28"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "2009-02-28",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Pioneer MRT station",
+   "wikidata": "Q3271425",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Potong Pasir",
+   "name_zh": "波东巴西",
+   "codes": [
+    "NE10"
+   ],
+   "lines": [
+    "NE"
+   ],
+   "opened_date": "2003-06-20",
+   "depth_m": null,
+   "former_names": [
+    "Sennett"
+   ],
+   "structure": "underground",
+   "wikipedia": "Potong Pasir MRT station",
+   "wikidata": "Q2030579",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Prince Edward Road",
+   "name_zh": "爱德华太子路",
+   "codes": [
+    "CC32"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2026-07-12",
+   "depth_m": 30.0,
+   "former_names": [
+    "Prince Edward",
+    "Palmer Road",
+    "Parsi Road"
+   ],
+   "structure": "underground",
+   "wikipedia": "Prince Edward Road MRT station",
+   "wikidata": "Q22082862",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Promenade",
+   "name_zh": "宝门廊",
+   "codes": [
+    "CC4",
+    "DT15"
+   ],
+   "lines": [
+    "CC",
+    "DT"
+   ],
+   "opened_date": "2010-04-17",
+   "depth_m": 43.0,
+   "former_names": [
+    "Millenia",
+    "Marina Centre",
+    "Sheares"
+   ],
+   "structure": "underground",
+   "wikipedia": "Promenade MRT station",
+   "wikidata": "Q1089363",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Punggol",
+   "name_zh": "榜鹅",
+   "codes": [
+    "NE17",
+    "PTC"
+   ],
+   "lines": [
+    "NE",
+    "PG"
+   ],
+   "opened_date": "2003-06-20",
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": "Punggol MRT/LRT station",
+   "wikidata": "Q3232625",
+   "sources": {
+    "opened_date": "wikidata"
+   }
+  },
+  {
+   "name_en": "Punggol Coast",
+   "name_zh": "榜鹅海岸",
+   "codes": [
+    "NE18"
+   ],
+   "lines": [
+    "NE"
+   ],
+   "opened_date": "2024-12-10",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Punggol Coast MRT station",
+   "wikidata": "Q30643856",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Punggol Point",
+   "name_zh": "榜鹅坊",
+   "codes": [
+    "PW3"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Queenstown",
+   "name_zh": "女皇镇",
+   "codes": [
+    "EW19"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1988-03-12",
+   "depth_m": null,
+   "former_names": [
+    "Princess",
+    "Commonwealth"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Queenstown MRT station",
+   "wikidata": "Q3272270",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Raffles Place",
+   "name_zh": "莱佛士坊",
+   "codes": [
+    "NS26",
+    "EW14"
+   ],
+   "lines": [
+    "NS",
+    "EW"
+   ],
+   "opened_date": "1987-12-12",
+   "depth_m": null,
+   "former_names": [
+    "Central"
+   ],
+   "structure": "underground",
+   "wikipedia": "Raffles Place MRT station",
+   "wikidata": "Q3234430",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Ranggung",
+   "name_zh": "兰岗",
+   "codes": [
+    "SE5"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Redhill",
+   "name_zh": "红山",
+   "codes": [
+    "EW18"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1988-03-12",
+   "depth_m": null,
+   "former_names": [
+    "Alexandra"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Redhill MRT station",
+   "wikidata": "Q1055296",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Renjong",
+   "name_zh": "仁宗",
+   "codes": [
+    "SW8"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Riviera",
+   "name_zh": "里维拉",
+   "codes": [
+    "PE4"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": "2005-01-29",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Riviera MRT/LRT station",
+   "wikidata": "Q7338869",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Rochor",
+   "name_zh": "梧槽",
+   "codes": [
+    "DT13"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2015-12-27",
+   "depth_m": 26.0,
+   "former_names": [
+    "Tekka",
+    "Ophir"
+   ],
+   "structure": "underground",
+   "wikipedia": "Rochor MRT station",
+   "wikidata": "Q1117735",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Rumbia",
+   "name_zh": "棕美",
+   "codes": [
+    "SE2"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Sam Kee",
+   "name_zh": "三记",
+   "codes": [
+    "PW1"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Samudera",
+   "name_zh": "山姆",
+   "codes": [
+    "PW4"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Segar",
+   "name_zh": "实加",
+   "codes": [
+    "BP11"
+   ],
+   "lines": [
+    "BP"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Sembawang",
+   "name_zh": "三巴旺",
+   "codes": [
+    "NS11"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1996-02-10",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Sembawang MRT station",
+   "wikidata": "Q2591642",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Sengkang",
+   "name_zh": "盛港",
+   "codes": [
+    "NE16",
+    "STC"
+   ],
+   "lines": [
+    "NE",
+    "SK"
+   ],
+   "opened_date": "2003-01-18",
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": "Sengkang MRT/LRT station",
+   "wikidata": "Q3234147",
+   "sources": {
+    "opened_date": "wikidata"
+   }
+  },
+  {
+   "name_en": "Senja",
+   "name_zh": "信佳",
+   "codes": [
+    "BP13"
+   ],
+   "lines": [
+    "BP"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Serangoon",
+   "name_zh": "实龙岗",
+   "codes": [
+    "NE12",
+    "CC13"
+   ],
+   "lines": [
+    "NE",
+    "CC"
+   ],
+   "opened_date": "2003-06-20",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Serangoon MRT station",
+   "wikidata": "Q2295436",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Shenton Way",
+   "name_zh": "珊顿道",
+   "codes": [
+    "TE19"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2022-11-13",
+   "depth_m": 38.0,
+   "former_names": [
+    "Shenton",
+    "McCallum Street"
+   ],
+   "structure": "underground",
+   "wikipedia": "Shenton Way MRT station",
+   "wikidata": "Q7494332",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Siglap",
+   "name_zh": "实乞纳",
+   "codes": [
+    "TE28"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2024-06-23",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Siglap MRT station",
+   "wikidata": "Q18378404",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Simei",
+   "name_zh": "四美",
+   "codes": [
+    "EW3"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1989-12-16",
+   "depth_m": null,
+   "former_names": [
+    "Tampines South"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Simei MRT station",
+   "wikidata": "Q3272118",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Sixth Avenue",
+   "name_zh": "第六道",
+   "codes": [
+    "DT7"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2015-12-27",
+   "depth_m": null,
+   "former_names": [
+    "Eng Neo",
+    "Bukit Timah"
+   ],
+   "structure": "underground",
+   "wikipedia": "Sixth Avenue MRT station",
+   "wikidata": "Q3524567",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Somerset",
+   "name_zh": "索美塞",
+   "codes": [
+    "NS23"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1987-12-12",
+   "depth_m": null,
+   "former_names": [
+    "Killiney"
+   ],
+   "structure": "underground",
+   "wikipedia": "Somerset MRT station",
+   "wikidata": "Q2208305",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Soo Teck",
+   "name_zh": "树德",
+   "codes": [
+    "PW7"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "South View",
+   "name_zh": "南景",
+   "codes": [
+    "BP2"
+   ],
+   "lines": [
+    "BP"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Springleaf",
+   "name_zh": "春叶",
+   "codes": [
+    "TE4"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2021-08-28",
+   "depth_m": null,
+   "former_names": [
+    "Nee Soon Village",
+    "Thong Soon"
+   ],
+   "structure": "underground",
+   "wikipedia": "Springleaf MRT station",
+   "wikidata": "Q7581151",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Stadium",
+   "name_zh": "体育场",
+   "codes": [
+    "CC6"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2010-04-17",
+   "depth_m": null,
+   "former_names": [
+    "Boulevard",
+    "Tanjong Rhu"
+   ],
+   "structure": "underground",
+   "wikipedia": "Stadium MRT station",
+   "wikidata": "Q1089469",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Stevens",
+   "name_zh": "史蒂芬",
+   "codes": [
+    "DT10",
+    "TE11"
+   ],
+   "lines": [
+    "DT",
+    "TE"
+   ],
+   "opened_date": "2015-12-27",
+   "depth_m": null,
+   "former_names": [
+    "Whitley",
+    "Wayang Satu"
+   ],
+   "structure": "underground",
+   "wikipedia": "Stevens MRT station",
+   "wikidata": "Q3524618",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Sumang",
+   "name_zh": "苏芒",
+   "codes": [
+    "PW6"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Tai Seng",
+   "name_zh": "大成",
+   "codes": [
+    "CC11"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2010-04-17",
+   "depth_m": null,
+   "former_names": [
+    "Upper Paya Lebar",
+    "Kampung Ampat"
+   ],
+   "structure": "underground",
+   "wikipedia": "Tai Seng MRT station",
+   "wikidata": "Q1089339",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Tampines",
+   "name_zh": "淡滨尼",
+   "codes": [
+    "EW2",
+    "DT32"
+   ],
+   "lines": [
+    "EW",
+    "DT"
+   ],
+   "opened_date": "1989-12-16",
+   "depth_m": null,
+   "former_names": [
+    "Tampines North"
+   ],
+   "structure": null,
+   "wikipedia": "Tampines MRT station",
+   "wikidata": "Q3272264",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia"
+   }
+  },
+  {
+   "name_en": "Tampines East",
+   "name_zh": "淡滨尼东",
+   "codes": [
+    "DT33"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Tampines East MRT station",
+   "wikidata": "Q7681800",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Tampines West",
+   "name_zh": "淡滨尼西",
+   "codes": [
+    "DT31"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": null,
+   "former_names": [
+    "Tampines Avenue 1",
+    "Tampines South"
+   ],
+   "structure": "underground",
+   "wikipedia": "Tampines West MRT station",
+   "wikidata": "Q7681810",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Tan Kah Kee",
+   "name_zh": "陈嘉庚",
+   "codes": [
+    "DT8"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2015-12-27",
+   "depth_m": null,
+   "former_names": [
+    "Duchess",
+    "Hwa Chong",
+    "Kah Kee",
+    "Watten"
+   ],
+   "structure": "underground",
+   "wikipedia": "Tan Kah Kee MRT station",
+   "wikidata": "Q12983052",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Tanah Merah",
+   "name_zh": "丹那美拉",
+   "codes": [
+    "EW4",
+    "CG"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1989-11-04",
+   "depth_m": null,
+   "former_names": [
+    "Bedok",
+    "Changi"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Tanah Merah MRT station",
+   "wikidata": "Q3272313",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Tanjong Katong",
+   "name_zh": "丹戎加东",
+   "codes": [
+    "TE25"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2024-06-23",
+   "depth_m": null,
+   "former_names": [
+    "Amber"
+   ],
+   "structure": "underground",
+   "wikipedia": "Tanjong Katong MRT station",
+   "wikidata": "Q18209162",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Tanjong Pagar",
+   "name_zh": "丹戎巴葛",
+   "codes": [
+    "EW15"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1987-12-12",
+   "depth_m": null,
+   "former_names": [
+    "Maxwell"
+   ],
+   "structure": "underground",
+   "wikipedia": "Tanjong Pagar MRT station",
+   "wikidata": "Q3272333",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Tanjong Rhu",
+   "name_zh": "丹戎禺",
+   "codes": [
+    "TE23"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2024-06-23",
+   "depth_m": 15.3,
+   "former_names": [
+    "Sandy Point"
+   ],
+   "structure": "underground",
+   "wikipedia": "Tanjong Rhu MRT station",
+   "wikidata": "Q18387904",
+   "sources": {
+    "opened_date": "wikidata",
+    "depth_m": "wikipedia",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Teck Lee",
+   "name_zh": "德利",
+   "codes": [
+    "PW2"
+   ],
+   "lines": [
+    "PG"
+   ],
+   "opened_date": "2024-08-15",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Teck Lee LRT station",
+   "wikidata": "Q7692707",
+   "sources": {
+    "opened_date": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Teck Whye",
+   "name_zh": "德惠",
+   "codes": [
+    "BP4"
+   ],
+   "lines": [
+    "BP"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Telok Ayer",
+   "name_zh": "直落亚逸",
+   "codes": [
+    "DT18"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2013-12-22",
+   "depth_m": null,
+   "former_names": [
+    "Cross Street"
+   ],
+   "structure": "underground",
+   "wikipedia": "Telok Ayer MRT station",
+   "wikidata": "Q7697794",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Telok Blangah",
+   "name_zh": "直落布兰雅",
+   "codes": [
+    "CC28"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2011-10-08",
+   "depth_m": null,
+   "former_names": [
+    "Keppel"
+   ],
+   "structure": "underground",
+   "wikipedia": "Telok Blangah MRT station",
+   "wikidata": "Q7697798",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Thanggam",
+   "name_zh": "丹甘",
+   "codes": [
+    "SW4"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Tiong Bahru",
+   "name_zh": "中峇鲁",
+   "codes": [
+    "EW17"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "1988-03-12",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Tiong Bahru MRT station",
+   "wikidata": "Q3272318",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Toa Payoh",
+   "name_zh": "大巴窑",
+   "codes": [
+    "NS19"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1987-11-07",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Toa Payoh MRT station",
+   "wikidata": "Q2672672",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Tongkang",
+   "name_zh": "同港",
+   "codes": [
+    "SW7"
+   ],
+   "lines": [
+    "SK"
+   ],
+   "opened_date": null,
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": null,
+   "wikidata": null,
+   "sources": {}
+  },
+  {
+   "name_en": "Tuas Crescent",
+   "name_zh": "大士弯",
+   "codes": [
+    "EW31"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "2017-06-18",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Tuas Crescent MRT station",
+   "wikidata": "Q3537127",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Tuas Link",
+   "name_zh": "大士连路",
+   "codes": [
+    "EW33"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "2017-06-18",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Tuas Link MRT station",
+   "wikidata": "Q11149382",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Tuas West Road",
+   "name_zh": "大士西路",
+   "codes": [
+    "EW32"
+   ],
+   "lines": [
+    "EW"
+   ],
+   "opened_date": "2017-06-18",
+   "depth_m": null,
+   "former_names": [
+    "Tuas West"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Tuas West Road MRT station",
+   "wikidata": "Q3537087",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Ubi",
+   "name_zh": "乌美",
+   "codes": [
+    "DT27"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": null,
+   "former_names": [
+    "Kampong Ubi"
+   ],
+   "structure": "underground",
+   "wikipedia": "Ubi MRT station",
+   "wikidata": "Q3521374",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Upper Changi",
+   "name_zh": "樟宜上段",
+   "codes": [
+    "DT34"
+   ],
+   "lines": [
+    "DT"
+   ],
+   "opened_date": "2017-10-21",
+   "depth_m": null,
+   "former_names": [
+    "Somapah"
+   ],
+   "structure": "underground",
+   "wikipedia": "Upper Changi MRT station",
+   "wikidata": "Q7898559",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Upper Thomson",
+   "name_zh": "汤申路上段",
+   "codes": [
+    "TE8"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2021-08-28",
+   "depth_m": null,
+   "former_names": [
+    "Thomson Village",
+    "Thomson Park"
+   ],
+   "structure": "underground",
+   "wikipedia": "Upper Thomson MRT station",
+   "wikidata": "Q7898958",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Woodlands",
+   "name_zh": "兀兰",
+   "codes": [
+    "NS9",
+    "TE2"
+   ],
+   "lines": [
+    "NS",
+    "TE"
+   ],
+   "opened_date": "1996-02-10",
+   "depth_m": null,
+   "former_names": [],
+   "structure": null,
+   "wikipedia": "Woodlands MRT station",
+   "wikidata": "Q3267838",
+   "sources": {
+    "opened_date": "wikidata"
+   }
+  },
+  {
+   "name_en": "Woodlands North",
+   "name_zh": "兀兰北",
+   "codes": [
+    "TE1"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2020-01-31",
+   "depth_m": null,
+   "former_names": [
+    "Republic Crescent",
+    "Admiralty Park"
+   ],
+   "structure": "underground",
+   "wikipedia": "Woodlands North MRT station",
+   "wikidata": "Q8032946",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Woodlands South",
+   "name_zh": "兀兰南",
+   "codes": [
+    "TE3"
+   ],
+   "lines": [
+    "TE"
+   ],
+   "opened_date": "2020-01-31",
+   "depth_m": null,
+   "former_names": [
+    "Champions Way",
+    "Woodgrove"
+   ],
+   "structure": "underground",
+   "wikipedia": "Woodlands South MRT station",
+   "wikidata": "Q8032966",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Woodleigh",
+   "name_zh": "兀里",
+   "codes": [
+    "NE11"
+   ],
+   "lines": [
+    "NE"
+   ],
+   "opened_date": "2011-06-20",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "underground",
+   "wikipedia": "Woodleigh MRT station",
+   "wikidata": "Q2398515",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Yew Tee",
+   "name_zh": "油池",
+   "codes": [
+    "NS5"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1996-02-10",
+   "depth_m": null,
+   "former_names": [
+    "Choa Chu Kang North"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Yew Tee MRT station",
+   "wikidata": "Q2285411",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Yio Chu Kang",
+   "name_zh": "杨厝港",
+   "codes": [
+    "NS15"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1987-11-07",
+   "depth_m": null,
+   "former_names": [],
+   "structure": "elevated",
+   "wikipedia": "Yio Chu Kang MRT station",
+   "wikidata": "Q1903146",
+   "sources": {
+    "opened_date": "wikidata",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "Yishun",
+   "name_zh": "义顺",
+   "codes": [
+    "NS13"
+   ],
+   "lines": [
+    "NS"
+   ],
+   "opened_date": "1988-12-20",
+   "depth_m": null,
+   "former_names": [
+    "Nee Soon North"
+   ],
+   "structure": "elevated",
+   "wikipedia": "Yishun MRT station",
+   "wikidata": "Q2944154",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  },
+  {
+   "name_en": "one-north",
+   "name_zh": "纬壹",
+   "codes": [
+    "CC23"
+   ],
+   "lines": [
+    "CC"
+   ],
+   "opened_date": "2011-10-08",
+   "depth_m": null,
+   "former_names": [
+    "Portsdown"
+   ],
+   "structure": "underground",
+   "wikipedia": "One-north MRT station",
+   "wikidata": "Q1097449",
+   "sources": {
+    "opened_date": "wikidata",
+    "former_names": "wikipedia",
+    "structure": "wikidata"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "code": "NS",
+   "name": "North-South Line",
+   "wikipedia": "North–South MRT line",
+   "opened_date": "1987-11-07",
+   "source": "wikipedia"
+  },
+  {
+   "code": "EW",
+   "name": "East-West Line",
+   "wikipedia": "East–West MRT line",
+   "opened_date": "1987-12-12",
+   "source": "wikipedia"
+  },
+  {
+   "code": "NE",
+   "name": "North East Line",
+   "wikipedia": "North East MRT line",
+   "opened_date": "2003-06-20",
+   "source": "wikipedia"
+  },
+  {
+   "code": "CC",
+   "name": "Circle Line",
+   "wikipedia": "Circle MRT line",
+   "opened_date": "2009-05-28",
+   "source": "wikidata"
+  },
+  {
+   "code": "DT",
+   "name": "Downtown Line",
+   "wikipedia": "Downtown MRT line",
+   "opened_date": "2013-12-22",
+   "source": "wikidata"
+  },
+  {
+   "code": "TE",
+   "name": "Thomson-East Coast Line",
+   "wikipedia": "Thomson–East Coast MRT line",
+   "opened_date": "2020-01-31",
+   "source": "wikidata"
+  },
+  {
+   "code": "BP",
+   "name": "Bukit Panjang LRT",
+   "wikipedia": "Bukit Panjang LRT line",
+   "opened_date": "1999-11-06",
+   "source": "wikidata"
+  },
+  {
+   "code": "SK",
+   "name": "Sengkang LRT",
+   "wikipedia": "Sengkang LRT line",
+   "opened_date": "2003-01-18",
+   "source": "wikidata"
+  },
+  {
+   "code": "PG",
+   "name": "Punggol LRT",
+   "wikipedia": "Punggol LRT line",
+   "opened_date": "2005-01-29",
+   "source": "wikidata"
+  }
+ ]
+}

@@ -2,6 +2,32 @@
 <html lang="en">
 
 <head>
+    <meta charset="utf-8">
+    <title>MRT Trivia | UwU Apps</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Singapore MRT trivia: old station names, opening years, and which line came first. Ten questions, four answers each, one tap.">
+
+    <script>
+        (function () {
+            var k = "mrttrivia";
+            var m = localStorage.getItem(k + ".mode") || "light";
+
+            // Time based mode. Resolved here rather than in theme.js because
+            // theme.js runs after first paint, and an evening reader would
+            // otherwise watch a white page turn dark. Keep the two hours in
+            // step with LIGHT_FROM_HOUR and LIGHT_UNTIL_HOUR in js/theme.js.
+            document.documentElement.setAttribute("data-mode-preference", m);
+            if (m === "time") {
+                var h = new Date().getHours();
+                m = h >= 9 && h < 18 ? "light" : "dark";
+            }
+
+            var c = localStorage.getItem(k + ".colorTheme") || "classic";
+            document.documentElement.setAttribute("data-mode", m);
+            document.documentElement.setAttribute("data-color-theme", c);
+        })();
+    </script>
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-FMCYFTFPEL"></script>
     <script>
@@ -18,44 +44,186 @@
         crossorigin="anonymous"></script>
 
     <link rel="manifest" href="/manifest.json" />
-
-    <meta charset="utf-8">
-    <title>MRT Trivia | UwU Apps</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A simple mrttrivia app; view live mrttrivia at a glance!">
+    <link rel="canonical" href="https://mrttrivia.uwuapps.org/" />
 
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mrttrivia.uwuapps.org/" />
     <meta property="og:title" content="MRT Trivia | UwU Apps" />
     <meta property="og:site_name" content="UwU Apps" />
-    <meta property="og:description" content="A simple mrttrivia app; view live mrttrivia at a glance!" />
+    <meta property="og:description" content="Singapore MRT trivia: old station names, opening years, and which line came first. Ten questions, four answers each, one tap." />
 
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Jua">
-    <link rel="stylesheet" href="/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="stylesheet" href="/css/style.css">
     <meta name="theme-color" content="#ccffcc" />
 
     <!-- Embed Image -->
-    <link rel="apple-touch-icon" href="/templateicon1.png">
+    <link rel="apple-touch-icon" href="/MTG-192.png">
     <link rel="icon" href="/favicon.ico">
     <link rel="shortcut icon" href="/favicon.ico">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:image:src" content="/templateicon1.png">
-    <meta property="og:image" content="/templateicon1.png" />
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script defer="" src="https://use.fontawesome.com/releases/v6.5.2/js/all.js"></script>
+    <meta name="twitter:image:src" content="https://mrttrivia.uwuapps.org/MTG-512.png">
+    <meta property="og:image" content="https://mrttrivia.uwuapps.org/MTG-512.png" />
 </head>
 
 <body>
-    MRT Trivia
+    <div id="app" class="page">
+        <header class="topbar glass">
+            <div class="brand">
+                <img class="brand-icon" src="/MTG-192.png" alt="" width="28" height="28">
+                <h1 class="brand-name">MRT Trivia</h1>
+            </div>
+            <div class="topbar-actions">
+                <button id="stationsBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="Stations">
+                    <span data-icon="list"></span>
+                </button>
+                <button id="boardBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="Leaderboard">
+                    <span data-icon="trophy"></span>
+                </button>
+                <button id="themeBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="Theme">
+                    <span data-icon="sun"></span>
+                </button>
+                <a id="coffeeBtn" class="icon-btn" href="https://donate.stripe.com/28o2akeAr3hv0DK6oo"
+                    target="_blank" rel="noopener noreferrer" aria-label="Buy Augy a Coffee">
+                    <span data-icon="coffee"></span>
+                </a>
+            </div>
+        </header>
 
-    <script src="/script.js"></script>
+        <main class="card glass game" aria-labelledby="gameTitle">
+            <h2 id="gameTitle" class="visually-hidden">MRT trivia</h2>
 
-    <script>
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('/sw.js');
-        }
-    </script>
-    
+            <!-- Shown first, while a game starts, and for anything that stops
+                 one from starting. -->
+            <section id="notice" class="panel notice">
+                <span class="card-icon" id="noticeIcon" data-icon="train"></span>
+                <p id="noticeText">Getting a question.</p>
+                <div class="round-actions">
+                    <button id="noticeBtn" class="btn btn-primary pill hidden" type="button">
+                        <span data-icon="refresh"></span><span id="noticeBtnLabel">Try again</span>
+                    </button>
+                    <button id="noticeStationsBtn" class="btn btn-quiet pill hidden" type="button">
+                        <span data-icon="list"></span>Browse stations
+                    </button>
+                </div>
+            </section>
+
+            <section id="play" class="panel play hidden">
+                <p class="round-meta">
+                    <span id="progress"></span>
+                    <span class="score"><span id="score">0</span> points</span>
+                </p>
+                <div id="bonusBar" class="bonus-bar" aria-hidden="true"><span class="bonus-fill"></span></div>
+                <h3 id="prompt" class="prompt" tabindex="-1"></h3>
+                <div id="options" class="options" role="group" aria-labelledby="prompt"></div>
+                <div id="outcome" class="outcome hidden" role="status" aria-live="polite">
+                    <p id="verdict" class="verdict"></p>
+                    <p id="fact" class="fact"></p>
+                </div>
+                <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+                <button id="nextBtn" class="btn btn-primary pill next hidden" type="button">
+                    <span id="nextLabel">Next question</span><span data-icon="send"></span>
+                </button>
+            </section>
+
+            <section id="result" class="panel result hidden" aria-labelledby="resultTitle">
+                <h3 id="resultTitle" class="result-title" tabindex="-1">Game over</h3>
+                <p id="resultScore" class="result-score"></p>
+                <p id="resultCorrect" class="result-correct"></p>
+
+                <form id="submitForm" class="submit" autocomplete="off">
+                    <label for="nameInput" class="submit-label">Add this game to the leaderboard</label>
+                    <div class="name-row">
+                        <input id="nameInput" class="field" type="text" placeholder="Your name" maxlength="20"
+                            autocomplete="nickname" spellcheck="false" enterkeyhint="done">
+                        <button id="submitBtn" class="btn btn-primary" type="submit">Add</button>
+                    </div>
+                    <p id="submitMsg" class="submit-msg" role="status" aria-live="polite"></p>
+                    <p class="submit-note">Names are shared: anyone who picks the same one shares its entry.</p>
+                </form>
+                <div id="submitted" class="submitted hidden" role="status">
+                    <span class="ok-icon" data-icon="check"></span>
+                    <p id="submittedText"></p>
+                </div>
+
+                <div class="round-actions">
+                    <button id="playAgainBtn" class="btn btn-primary pill" type="button">
+                        <span data-icon="refresh"></span>Play again
+                    </button>
+                    <button id="resultBoardBtn" class="btn btn-quiet pill" type="button">
+                        <span data-icon="trophy"></span>Leaderboard
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <p class="credits">
+                Facts from <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">Wikidata</a>
+                and <a href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a>.
+                Station list from <a href="https://github.com/cheeaun/sgraildata" target="_blank" rel="noopener noreferrer">sgraildata</a>.
+            </p>
+            <p class="made">
+                Made with <span class="footer-heart" data-icon="heartFilled" aria-label="love" role="img"></span> by Augy
+            </p>
+        </footer>
+    </div>
+
+    <!-- Leaderboard modal -->
+    <div class="modal-backdrop hidden" id="boardModal">
+        <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="boardModalTitle">
+            <div class="modal-head">
+                <h2 id="boardModalTitle">Leaderboard</h2>
+                <button class="icon-btn small" type="button" data-close-modal="boardModal" aria-label="Close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+            <div id="boardBody" class="board-body"></div>
+            <p class="mode-note">Each name's best game. Anyone who picks the same name shares its entry.</p>
+        </div>
+    </div>
+
+    <!-- Station list modal: the vendored sgraildata snapshot, works offline -->
+    <div class="modal-backdrop hidden" id="stationsModal">
+        <div class="modal glass stations-modal" role="dialog" aria-modal="true" aria-labelledby="stationsModalTitle">
+            <div class="modal-head">
+                <h2 id="stationsModalTitle">Stations</h2>
+                <button class="icon-btn small" type="button" data-close-modal="stationsModal" aria-label="Close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+            <label for="stationSearch" class="visually-hidden">Find a station</label>
+            <input id="stationSearch" class="field" type="search" placeholder="Name, code or 中文名"
+                autocomplete="off" spellcheck="false" enterkeyhint="search">
+            <p id="stationCount" class="mode-note" role="status" aria-live="polite"></p>
+            <ul id="stationList" class="station-list"></ul>
+        </div>
+    </div>
+
+    <!-- Theme picker modal -->
+    <div class="modal-backdrop hidden" id="themeModal">
+        <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+            <div class="modal-head">
+                <h2 id="themeModalTitle">Theme</h2>
+                <button class="icon-btn small" type="button" data-close-modal="themeModal" aria-label="Close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+            <p class="modal-section-label">Mode</p>
+            <div class="mode-toggle" id="modeToggle">
+                <button class="mode-btn" type="button" data-mode="light" aria-pressed="false"><span data-icon="sun"></span>Light</button>
+                <button class="mode-btn" type="button" data-mode="dark" aria-pressed="false"><span data-icon="moon"></span>Dark</button>
+                <button class="mode-btn mode-btn-wide" type="button" data-mode="time" aria-pressed="false"><span data-icon="clock"></span>Time-based</button>
+            </div>
+            <p class="mode-note" id="modeNote" hidden></p>
+            <p class="modal-section-label">Brand colour</p>
+            <div class="swatch-grid" id="swatchGrid"></div>
+        </div>
+    </div>
+
+    <script type="module" src="/js/app.js"></script>
 </body>
 
 </html>
