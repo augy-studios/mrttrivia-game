@@ -1,8 +1,8 @@
-"""Bot-local SQLite: the button registry, and the game card per player per
-channel with when it times out.
+"""Bot-local SQLite: the button registry, the game card per player per
+channel with when it times out, and each player's settings.
 
 No game state lives here. Runs, answers and scores are the API's; losing this
-file costs old buttons and the timeout tidying, never a score.
+file costs old buttons, the timeout tidying and saved settings, never a score.
 """
 
 from __future__ import annotations
@@ -27,17 +27,28 @@ create table if not exists buttons (
     created_at real not null
 );
 -- One game card per player per channel: a server channel can hold several
--- players' games at once. state is what the card shows, as JSON.
+-- players' games at once. state is what the card shows, as JSON. hook_token
+-- and hook_at are the token of the interaction that sent the card and when
+-- it was issued; see card_hook in handlers.py.
 create table if not exists games (
     channel_id integer not null,
     user_id integer not null,
     run_id text not null,
     msg_id integer not null,
+    hook_token text,
+    hook_at real,
     state text not null,
     expires_at real not null,
     primary key (channel_id, user_id)
 );
 create index if not exists games_expiry on games (expires_at);
+-- One row per Discord user, created on first change. Missing means defaults.
+create table if not exists settings (
+    user_id integer primary key,
+    name text,
+    auto_submit integer not null default 0,
+    tidy_chat integer not null default 1
+);
 """
 
 
@@ -46,6 +57,11 @@ def connect(path: Path) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("pragma journal_mode=wal")
     conn.executescript(SCHEMA)
+    # Files made before the hook columns existed.
+    have = {row["name"] for row in conn.execute("pragma table_info(games)")}
+    for column, kind in (("hook_token", "text"), ("hook_at", "real")):
+        if column not in have:
+            conn.execute(f"alter table games add column {column} {kind}")
     prune(conn)
     return conn
 
@@ -74,16 +90,20 @@ def read_button(conn, button_id: str) -> tuple[str, dict] | None:
     return (row["kind"], json.loads(row["payload"])) if row else None
 
 
-# The game cards.
+# The game cards. A card is (msg_id, hook_token, hook_at); the hook is
+# None, None for a card the bot sent with its own token.
+
+Card = tuple[int, "str | None", "float | None"]
 
 
-def set_game(conn, channel_id: int, user_id: int, run_id: str, msg_id: int, state: dict) -> None:
+def set_game(conn, channel_id: int, user_id: int, run_id: str, card: Card, state: dict) -> None:
     conn.execute(
-        """insert into games (channel_id, user_id, run_id, msg_id, state, expires_at)
-           values (?, ?, ?, ?, ?, ?)
+        """insert into games (channel_id, user_id, run_id, msg_id, hook_token, hook_at, state, expires_at)
+           values (?, ?, ?, ?, ?, ?, ?, ?)
            on conflict (channel_id, user_id) do update set run_id = excluded.run_id,
-             msg_id = excluded.msg_id, state = excluded.state, expires_at = excluded.expires_at""",
-        (channel_id, user_id, run_id, msg_id, json.dumps(state), time.time() + GAME_TTL_S),
+             msg_id = excluded.msg_id, hook_token = excluded.hook_token, hook_at = excluded.hook_at,
+             state = excluded.state, expires_at = excluded.expires_at""",
+        (channel_id, user_id, run_id, *card, json.dumps(state), time.time() + GAME_TTL_S),
     )
 
 
@@ -107,3 +127,37 @@ def clear_game(conn, channel_id: int, user_id: int) -> None:
 
 def expired_games(conn, now: float):
     return conn.execute("select * from games where expires_at <= ?", (now,)).fetchall()
+
+
+# Settings, the same three as the Telegram bot's.
+
+DEFAULTS = {"name": None, "auto_submit": False, "tidy_chat": True}
+_BOOLEANS = ("auto_submit", "tidy_chat")
+
+
+def get_settings(conn, user_id: int) -> dict:
+    row = conn.execute("select * from settings where user_id = ?", (user_id,)).fetchone()
+    if row is None:
+        return dict(DEFAULTS)
+    out = {key: row[key] for key in DEFAULTS}
+    for key in _BOOLEANS:
+        out[key] = bool(out[key])
+    return out
+
+
+def save_settings(conn, user_id: int, **changes) -> dict:
+    unknown = set(changes) - set(DEFAULTS)
+    if unknown:
+        raise ValueError(f"unknown settings: {unknown}")
+    current = get_settings(conn, user_id)
+    current.update(changes)
+    # No saved name is fine even with automatic adding on: the bot falls back
+    # to the Discord display name, and skips adding when there is none usable.
+    conn.execute(
+        """insert into settings (user_id, name, auto_submit, tidy_chat)
+           values (:user_id, :name, :auto_submit, :tidy_chat)
+           on conflict (user_id) do update set name = excluded.name, auto_submit = excluded.auto_submit,
+             tidy_chat = excluded.tidy_chat""",
+        {"user_id": user_id, **{k: int(v) if k in _BOOLEANS else v for k, v in current.items()}},
+    )
+    return current

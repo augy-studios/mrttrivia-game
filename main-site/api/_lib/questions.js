@@ -180,12 +180,17 @@ function openedFirst({ stations, used, rng }) {
 
 // "Which of these stations is elevated?" One of a kind among three of the
 // other. Interchanges that are elevated on one line and underground on
-// another have no structure, so they never appear.
+// another have no structure, so they never appear. Nor do LRT stops: every
+// one is elevated, so an LRT name would give the answer away.
+const LRT = new Set(["BP", "SK", "PG"]);
+const isLrtOnly = (s) => s.lines.length > 0 && s.lines.every((l) => LRT.has(l));
+
 function structure({ stations, used, rng }) {
   const kind = pick(rng, ["elevated", "underground"]);
   const other = kind === "elevated" ? "underground" : "elevated";
-  const candidates = stations.filter((s) => s.structure === kind && !used.has(stationSubject(s)));
-  const pool = stations.filter((s) => s.structure === other);
+  const mrt = stations.filter((s) => !isLrtOnly(s));
+  const candidates = mrt.filter((s) => s.structure === kind && !used.has(stationSubject(s)));
+  const pool = mrt.filter((s) => s.structure === other);
   if (!candidates.length || pool.length < 3) return null;
 
   const s = pick(rng, candidates);

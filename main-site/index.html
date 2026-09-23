@@ -82,6 +82,9 @@
                 <button id="boardBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="Leaderboard">
                     <span data-icon="trophy"></span>
                 </button>
+                <button id="settingsBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="Settings">
+                    <span data-icon="settings"></span>
+                </button>
                 <button id="themeBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="Theme">
                     <span data-icon="sun"></span>
                 </button>
@@ -161,8 +164,9 @@
 
         <footer class="foot">
             <p class="credits">
-                Facts from <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">Wikidata</a>
-                and <a href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a>.
+                Facts from <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">Wikidata</a>,
+                <a href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a>
+                and <a href="https://landtransportguru.net" target="_blank" rel="noopener noreferrer">Land Transport Guru</a>.
                 Station list from <a href="https://github.com/cheeaun/sgraildata" target="_blank" rel="noopener noreferrer">sgraildata</a>.
             </p>
             <p class="made">
@@ -180,8 +184,49 @@
                     <span data-icon="close"></span>
                 </button>
             </div>
-            <div id="boardBody" class="board-body"></div>
-            <p class="mode-note">Each name's best game. Anyone who picks the same name shares its entry.</p>
+            <div class="mode-toggle" id="boardTabs" role="tablist" aria-label="Board">
+                <button class="mode-btn" type="button" role="tab" data-board="best" aria-selected="true" aria-controls="boardBody">Best score</button>
+                <button class="mode-btn" type="button" role="tab" data-board="total" aria-selected="false" aria-controls="boardBody">Total points</button>
+            </div>
+            <div id="boardBody" class="board-body" role="tabpanel"></div>
+            <p id="boardNote" class="mode-note"></p>
+            <p class="mode-note">Anyone who picks the same name shares its entry.</p>
+        </div>
+    </div>
+
+    <!-- Settings modal: the Telegram bot's /settings, for this browser -->
+    <div class="modal-backdrop hidden" id="settingsModal">
+        <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+            <div class="modal-head">
+                <h2 id="settingsModalTitle">Settings</h2>
+                <button class="icon-btn small" type="button" data-close-modal="settingsModal" aria-label="Close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+
+            <p class="modal-section-label">Leaderboard name</p>
+            <p id="savedName" class="saved-name"></p>
+            <form id="nameForm" class="name-row" autocomplete="off">
+                <label for="settingsName" class="visually-hidden">New leaderboard name</label>
+                <input id="settingsName" class="field" type="text" placeholder="New name" maxlength="20"
+                    autocomplete="nickname" spellcheck="false" enterkeyhint="done">
+                <button id="saveNameBtn" class="btn btn-primary" type="submit">Save</button>
+            </form>
+            <p id="nameMsg" class="mode-note" role="status" aria-live="polite"></p>
+            <button id="clearNameBtn" class="btn btn-quiet pill clear-name" type="button">Clear name</button>
+
+            <p class="modal-section-label">Games</p>
+            <button class="setting-toggle" type="button" role="switch" aria-checked="false" data-setting="auto_submit">
+                <span>Add finished games automatically</span>
+                <span class="switch-state"></span><span class="switch" aria-hidden="true"></span>
+            </button>
+            <p id="autoNote" class="mode-note">Save a name first to add games automatically.</p>
+
+            <p class="mode-note">
+                The leaderboard name is filled in whenever you add a game, so it is always the last one you
+                used. With automatic adding on, every finished game goes on the leaderboard under it. Settings
+                are kept in this browser, separate from the Telegram and Discord bots'.
+            </p>
         </div>
     </div>
 

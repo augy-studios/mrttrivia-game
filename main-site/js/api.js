@@ -63,6 +63,7 @@ export const api = {
   nextQuestion: (runId) => call("POST", "/api/question/new", { run_id: runId, client_key: clientKey() }),
   answer: (questionId, index) =>
     call("POST", "/api/question/answer", { question_id: questionId, index, client_key: clientKey() }),
+  checkName: (name) => call("POST", "/api/leaderboard/name", { name }),
   submit: (runId, name) => call("POST", "/api/leaderboard/submit", { run_id: runId, name }),
-  leaderboard: () => call("GET", "/api/leaderboard"),
+  leaderboard: (board) => call("GET", `/api/leaderboard?board=${encodeURIComponent(board)}`),
 };

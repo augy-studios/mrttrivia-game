@@ -7,7 +7,8 @@ No `help` command: `start` is the help. Descriptions never name the bot.
 COMMANDS = [
     ("start", "How to play, scoring, the leaderboard, and every command."),
     ("play", "Start a new game of ten questions."),
-    ("leaderboard", "The best score for each name."),
+    ("leaderboard", "Best scores and total points, one row per name."),
+    ("settings", "Your leaderboard name, automatic adding and chat tidying."),
 ]
 
 

@@ -2,7 +2,9 @@
 
 A Singapore MRT trivia game about station history: former names, opening
 dates, which line came first. Ten questions, four answers each, one tap, and
-a fact after every answer.
+a fact after every answer. Two public leaderboards, best score and total
+points, and the same settings in all three clients, following MRT Station
+Guesser.
 
 Live at <https://mrttrivia.uwuapps.org>. Three clients over one API: a PWA, a
 Telegram bot and a Discord bot.
@@ -73,7 +75,8 @@ Following the build order in `03-station-facts.md`:
 - [x] 0. Theme and the head template (`main-site/index.html`)
 - [x] 1. `fetch_wikidata.py`, run, coverage inspected (`scripts/README.md`)
 - [x] 2. Coverage is enough: former names for 103 stations and opening
-  dates for 148. Depth is too thin (22) and has no question.
+  dates for all 184, with Land Transport Guru filling the LRT stops. Depth
+  is too thin (22) and has no question.
 - [x] 3. Schema and seed, facts on top of `mrtguessr_stations`
 - [x] 4. Question generation, checked by eye (`scripts/sample-questions.mjs`)
 - [x] 5. The endpoints, the Telegram bot, the PWA, the Discord bot

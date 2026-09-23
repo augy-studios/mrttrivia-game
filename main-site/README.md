@@ -22,7 +22,19 @@ marked, a wrong pick too, with the points and a fact. A bar under the score
 drains while the speed bonus does. Ten questions make a game; the last shows
 the score and a name field to add it to the leaderboard. A game left open
 survives a reload on the same question, keyed by a random `client_key` in
-local storage. The trophy button opens the leaderboard.
+local storage. The trophy button opens both leaderboards: best score, and
+total points over every game added under a name.
+
+**Settings:** the gear button holds the Telegram bot's `/settings` that mean
+something on a page, kept in this browser's local storage and separate from
+the bots':
+
+| Setting | Default | What it does |
+|---|---|---|
+| Leaderboard name | not set | Checked by `/api/leaderboard/name`; also saved by every successful submit. |
+| Add finished games automatically | off | Submits every finished game under the saved name. Needs a name; clearing it turns this off. |
+
+The bots' "remove old game cards" is left out: there are no old cards here.
 
 **The station list:** the button left of the trophy lists all stations with
 their Chinese names and codes, searchable by name, code or Chinese name. It

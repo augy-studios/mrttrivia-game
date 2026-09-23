@@ -3,11 +3,11 @@
 
 import { api } from "./api.js";
 import { openLeaderboard } from "./leaderboard.js";
+import { getSettings, saveSettings } from "./settings.js";
 import { openStations } from "./stations.js";
 import { escapeHtml, hydrateIcons } from "./ui.js";
 
 const RUN_STORAGE = "mrttrivia.run";
-const NAME_STORAGE = "mrttrivia.name";
 const GONE = new Set(["run_not_found", "run_over", "run_expired", "question_not_found"]);
 
 const $ = (id) => document.getElementById(id);
@@ -173,38 +173,52 @@ function showResult(r) {
   store.remove(RUN_STORAGE);
   $("resultScore").textContent = `${r.run_score} points`;
   $("resultCorrect").textContent = `${r.run_correct} of ${r.total} right.`;
+  const prefs = getSettings();
   $("submitForm").classList.remove("hidden");
   $("submitted").classList.add("hidden");
   $("submitMsg").textContent = "";
-  $("nameInput").value = store.get(NAME_STORAGE) ?? "";
+  $("nameInput").value = prefs.name ?? "";
   $("submitBtn").disabled = false;
   showPanel("result");
   $("resultTitle").focus({ preventScroll: true });
+
+  if (prefs.auto_submit && prefs.name) submitAs(prefs.name, true);
 }
 
-async function onSubmit(event) {
-  event.preventDefault();
-  const name = $("nameInput").value.trim();
+// Adds the game under a name, typed or saved. Any name that goes through
+// becomes the saved one, as on Telegram.
+async function submitAs(name, auto = false) {
   const msg = $("submitMsg");
-  if (!name) {
-    msg.textContent = "Enter a name.";
-    $("nameInput").focus();
-    return;
-  }
   $("submitBtn").disabled = true;
-  msg.textContent = "";
+  msg.textContent = auto ? `Adding as ${name}.` : "";
   try {
     const r = await api.submit(runId, name);
-    store.set(NAME_STORAGE, r.name);
-    $("submittedText").textContent = `Added as ${r.name}. Best score ${r.best_score}, ranked ${r.rank}.`;
+    saveSettings({ name: r.name });
+    const games = r.games === 1 ? "1 game" : `${r.games} games`;
+    $("submittedText").textContent =
+      `Added as ${r.name}. Best score ${r.best_score}, ranked ${r.rank}. ` +
+      `Total ${r.total} over ${games}, ranked ${r.total_rank}.`;
     $("submitForm").classList.add("hidden");
     $("submitted").classList.remove("hidden");
   } catch (err) {
-    msg.textContent =
-      err.code === "offline" ? "No connection. Try again once you are back online." : err.message || "That did not go through. Try again in a moment.";
+    if (err.code === "offline") msg.textContent = "No connection. Try again once you are back online.";
+    else if (auto && err.status === 400) msg.textContent = "Your saved name was refused, so this game was not added. Change it in Settings.";
+    else if (auto && err.status !== 409 && err.status !== 410) msg.textContent = "This game could not be added automatically. Try the button.";
+    else msg.textContent = err.message || "That did not go through. Try again in a moment.";
     if (err.code === "already_submitted" || err.code === "expired") $("submitForm").classList.add("hidden");
     else $("submitBtn").disabled = false;
   }
+}
+
+function onSubmit(event) {
+  event.preventDefault();
+  const name = $("nameInput").value.trim();
+  if (!name) {
+    $("submitMsg").textContent = "Enter a name.";
+    $("nameInput").focus();
+    return;
+  }
+  submitAs(name);
 }
 
 // Starting and resuming.

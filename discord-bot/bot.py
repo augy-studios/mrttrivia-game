@@ -45,6 +45,10 @@ def register(tree: app_commands.CommandTree, game: Game) -> None:
     async def leaderboard(interaction: discord.Interaction) -> None:
         await game.cmd_leaderboard(interaction)
 
+    @tree.command(name="settings", description=DESCRIPTIONS["settings"])
+    async def settings(interaction: discord.Interaction) -> None:
+        await game.cmd_settings(interaction)
+
     @tree.error
     async def on_error(interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
         log.exception("command %s failed", interaction.command and interaction.command.name, exc_info=error)
@@ -58,13 +62,15 @@ class Bot(discord.Client):
     def __init__(self, config: Config) -> None:
         # Default intents only. Nothing the bot does reads message text.
         super().__init__(intents=discord.Intents.default())
-        # Servers the bot is in, and its direct messages. Not installable on a
-        # user account: the timeout edits cards with the bot's own token,
-        # which needs the bot in the channel.
+        # Installable on a server and on a user account, and usable in
+        # servers, the bot's direct messages, and other DMs and group DMs.
+        # Where a user install puts the bot's commands in a channel the bot is
+        # not in, cards are edited through the interaction's own token
+        # (Game.card_hook).
         self.tree = app_commands.CommandTree(
             self,
-            allowed_contexts=app_commands.AppCommandContext(guild=True, dm_channel=True, private_channel=False),
-            allowed_installs=app_commands.AppInstallationType(guild=True, user=False),
+            allowed_contexts=app_commands.AppCommandContext(guild=True, dm_channel=True, private_channel=True),
+            allowed_installs=app_commands.AppInstallationType(guild=True, user=True),
         )
         self.config = config
         self.conn = db.connect(config.db_path)

@@ -1,8 +1,8 @@
 """Bot-local SQLite: the button registry, the game card in each chat and when
-it times out, and the name prompt.
+it times out, the name prompt, and each player's settings.
 
 No game state lives here. Runs, answers and scores are the API's; losing this
-file costs old buttons and the timeout tidying, never a score.
+file costs old buttons, the timeout tidying and saved settings, never a score.
 """
 
 from __future__ import annotations
@@ -39,10 +39,19 @@ create table if not exists games (
 );
 create index if not exists games_expiry on games (expires_at);
 -- A leaderboard name the bot is waiting for, typed as the next message.
+-- kind is 'submit' (a name for run_id) or 'setname' (a name for settings).
 create table if not exists prompts (
     chat_id integer primary key,
-    run_id text not null,
+    kind text not null,
+    run_id text,
     expires_at real not null
+);
+-- One row per Telegram user, created on first change. Missing means defaults.
+create table if not exists settings (
+    user_id integer primary key,
+    name text,
+    auto_submit integer not null default 0,
+    tidy_chat integer not null default 1
 );
 """
 
@@ -120,17 +129,17 @@ def expired_games(conn, now: float):
 PROMPT_TTL_S = 10 * 60
 
 
-def set_prompt(conn, chat_id: int, run_id: str) -> None:
+def set_prompt(conn, chat_id: int, kind: str, run_id: str | None = None) -> None:
     conn.execute(
-        "insert or replace into prompts (chat_id, run_id, expires_at) values (?, ?, ?)",
-        (chat_id, run_id, time.time() + PROMPT_TTL_S),
+        "insert or replace into prompts (chat_id, kind, run_id, expires_at) values (?, ?, ?, ?)",
+        (chat_id, kind, run_id, time.time() + PROMPT_TTL_S),
     )
 
 
 def get_prompt(conn, chat_id: int):
     """The waiting prompt, or None. Left in place until the caller clears it,
     so a refused name can be tried again."""
-    row = conn.execute("select run_id, expires_at from prompts where chat_id = ?", (chat_id,)).fetchone()
+    row = conn.execute("select kind, run_id, expires_at from prompts where chat_id = ?", (chat_id,)).fetchone()
     if not row or row["expires_at"] < time.time():
         clear_prompt(conn, chat_id)
         return None
@@ -139,3 +148,37 @@ def get_prompt(conn, chat_id: int):
 
 def clear_prompt(conn, chat_id: int) -> None:
     conn.execute("delete from prompts where chat_id = ?", (chat_id,))
+
+
+# Settings.
+
+DEFAULTS = {"name": None, "auto_submit": False, "tidy_chat": True}
+_BOOLEANS = ("auto_submit", "tidy_chat")
+
+
+def get_settings(conn, user_id: int) -> dict:
+    row = conn.execute("select * from settings where user_id = ?", (user_id,)).fetchone()
+    if row is None:
+        return dict(DEFAULTS)
+    out = {key: row[key] for key in DEFAULTS}
+    for key in _BOOLEANS:
+        out[key] = bool(out[key])
+    return out
+
+
+def save_settings(conn, user_id: int, **changes) -> dict:
+    unknown = set(changes) - set(DEFAULTS)
+    if unknown:
+        raise ValueError(f"unknown settings: {unknown}")
+    current = get_settings(conn, user_id)
+    current.update(changes)
+    # No saved name is fine even with automatic adding on: the bot falls back
+    # to the platform name, and skips adding when there is none usable.
+    conn.execute(
+        """insert into settings (user_id, name, auto_submit, tidy_chat)
+           values (:user_id, :name, :auto_submit, :tidy_chat)
+           on conflict (user_id) do update set name = excluded.name, auto_submit = excluded.auto_submit,
+             tidy_chat = excluded.tidy_chat""",
+        {"user_id": user_id, **{k: int(v) if k in _BOOLEANS else v for k, v in current.items()}},
+    )
+    return current

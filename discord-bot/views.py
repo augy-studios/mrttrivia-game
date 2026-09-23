@@ -103,8 +103,9 @@ def final_embed(result: dict, extra: str) -> discord.Embed:
 
 
 def results_card(result: dict, button, user_id: int, run_id: str, name: str | None, note: str | None = None):
-    """Adding to the leaderboard in one tap under the Discord display name,
-    or under another name typed into a box."""
+    """Adding to the leaderboard in one tap under the saved name (the Discord
+    display name until one is picked), or under another name typed into a
+    box."""
     extra = "Add this game to the leaderboard? Names are shared: anyone who picks the same one shares its entry."
     if note:
         extra += f"\n\n*{escape(note)}*"
@@ -120,25 +121,81 @@ def results_card(result: dict, button, user_id: int, run_id: str, name: str | No
     return final_embed(result, extra), [add, [play, board]]
 
 
+def submitted_line(submitted: dict) -> str:
+    """Where the name now stands on both boards."""
+    games = submitted.get("games") or 1
+    plural = "game" if games == 1 else "games"
+    out = [
+        f"Added as **{escape(submitted['name'])}**.",
+        f"Best score **{submitted['best_score']}**, ranked **{submitted['rank']}**.",
+    ]
+    if submitted.get("total") is not None:
+        out.append(f"Total **{submitted['total']}** over {games} {plural}, ranked **{submitted['total_rank']}**.")
+    return " ".join(out)
+
+
 def submitted_card(result: dict, submitted: dict, button, user_id: int):
-    extra = (
-        f"Added as **{escape(submitted['name'])}**. Best score **{submitted['best_score']}**, "
-        f"ranked **{submitted['rank']}**."
-    )
-    return final_embed(result, extra), [
+    return final_embed(result, submitted_line(submitted)), [
         [button("play", "Play again", GREY, user_id=user_id), button("leaderboard", "Leaderboard", GREY, user_id=user_id)]
     ]
 
 
-def leaderboard_card(entries: list[dict], button, user_id: int, limit: int = 10):
-    if entries:
-        width = max(len(str(e["score"])) for e in entries[:limit])
-        rows = [f"`{e['rank']:>2}` `{e['score']:>{width}}` {escape(e['name'])}" for e in entries[:limit]]
-        text = "\n".join(rows) + "\n\nEach name's best game. Anyone who picks the same name shares its entry."
+ON_OFF = {True: "On", False: "Off"}
+
+
+def settings_card(settings: dict, button, user_id: int, note: str | None = None):
+    name = settings["name"]
+    default = settings.get("name_is_default", False)
+    shown = f"{escape(name)} (your Discord name)" if name and default else escape(name) if name else "Not set"
+    embed = discord.Embed(title="Settings", description=f"*{escape(note)}*" if note else None, colour=BRAND)
+    embed.add_field(name="Leaderboard name", value=shown, inline=False)
+    embed.add_field(name="Add finished games automatically", value=ON_OFF[settings["auto_submit"]])
+    embed.add_field(name="Remove old game cards", value=ON_OFF[settings["tidy_chat"]])
+    embed.set_footer(
+        text="Until you pick a leaderboard name, your Discord display name is used. A name you set here or "
+        "type when adding a game is remembered instead; clear it to go back to your Discord name. "
+        "With automatic adding on, every finished game goes on the leaderboard under it."
+    )
+
+    def toggle(key: str, label: str):
+        on = settings[key]
+        return button("setting", f"{label}: {ON_OFF[on]}", SUCCESS if on else GREY, key=key, user_id=user_id)
+
+    name_row = [button("setname", "Change name" if name else "Set name", PRIMARY, user_id=user_id)]
+    if name and not default:
+        name_row.append(button("setting", "Use Discord name", GREY, key="name", user_id=user_id))
+    rows = [name_row, [toggle("auto_submit", "Add automatically"), toggle("tidy_chat", "Remove old cards")]]
+    return embed, rows
+
+
+def _table(headers: list[str], rows: list[list]) -> str:
+    """A fixed width table in a code block; Discord embeds have no tables."""
+    cells = [headers] + [[str(v) for v in row] for row in rows]
+    widths = [max(len(r[i]) for r in cells) for i in range(len(headers))]
+    lines = ["  ".join(v.ljust(widths[i]) for i, v in enumerate(r)).rstrip() for r in cells]
+    body = "\n".join(lines).replace("```", "'''")
+    return f"```\n{body}\n```"
+
+
+def leaderboard_card(board: str, entries: list[dict], button, user_id: int, limit: int = 10):
+    """Either board, with a button that swaps to the other in place."""
+    if board == "total":
+        title = "Leaderboard: total points"
+        table = _table(["#", "Name", "Total", "Games"], [[e["rank"], e["name"], e["total"], e["games"]] for e in entries[:limit]])
+        about = "Every game added to the leaderboard under a name, scores added up."
+        switch = button("leaderboard", "Best scores", GREY, board="best", user_id=user_id)
     else:
-        text = "No scores yet. Finish a game and add yours."
-    embed = discord.Embed(title="Leaderboard", description=text, colour=BRAND)
-    return embed, [[button("play", "Play", PRIMARY, user_id=user_id)]]
+        title = "Leaderboard: best score"
+        table = _table(["#", "Name", "Score"], [[e["rank"], e["name"], e["score"]] for e in entries[:limit]])
+        about = "Each name's single best game."
+        switch = button("leaderboard", "Total points", GREY, board="total", user_id=user_id)
+
+    if entries:
+        description = f"{table}\n{about} Anyone who picks the same name shares its entry."
+    else:
+        description = "No scores yet. Finish a game and add yours."
+    embed = discord.Embed(title=title, description=description, colour=BRAND)
+    return embed, [[switch, button("play", "Play", PRIMARY, user_id=user_id)]]
 
 
 def help_card(button, user_id: int, site_url: str, donation_url: str | None):
@@ -172,8 +229,17 @@ def help_card(button, user_id: int, site_url: str, donation_url: str | None):
         name="Leaderboard",
         value=(
             "Add a finished game in one tap under your Discord display name, or pick another name of up to "
-            "20 characters, within an hour of starting it. The board shows each name's best game. Names are "
-            "not accounts: anyone who picks the same name shares its entry."
+            "20 characters, within an hour of starting it. There are two boards: best score, each name's single "
+            "best game, and total points, every game under a name added up. Names are not accounts: anyone who "
+            "picks the same name shares its entry."
+        ),
+        inline=False,
+    )
+    embed.add_field(
+        name="Settings",
+        value=(
+            "/settings holds your leaderboard name, automatic adding, and whether old game cards are removed "
+            "to keep the channel tidy."
         ),
         inline=False,
     )
@@ -186,9 +252,9 @@ def help_card(button, user_id: int, site_url: str, donation_url: str | None):
         name="About",
         value=(
             "There is no account. Games are kept against your Discord user id so the game can find them again, "
-            "and games that never reach the leaderboard are deleted after two days. Only a name you choose to "
-            "submit is ever shown. Facts come from Wikidata and Wikipedia, and the station list from the "
-            "sgraildata project. The same game runs in the browser, with the same leaderboard."
+            "and games that never reach the leaderboard are deleted after two days. Your settings are kept by "
+            "the bot against the same id. Only a name you choose to submit is ever shown. Facts come from Wikidata, Wikipedia and Land Transport Guru, and the station "
+            "list from the sgraildata project. The same game runs in the browser, with the same leaderboard."
         ),
         inline=False,
     )

@@ -33,29 +33,44 @@ Upload the app icon from `main-site/MTG-512.png`.
 
 | Setting | Value |
 |---|---|
-| Installation Contexts | **Guild Install** only. Untick User Install: the timeout edits cards with the bot's own token, which needs the bot in the channel. The commands are declared server and DM only, so Discord keeps them off user installs anyway. |
+| Installation Contexts | **Guild Install** and **User Install** both ticked. |
 | Install Link | Discord Provided Link |
 | Guild Install scopes | `applications.commands`, `bot` |
 | Guild Install permissions | View Channels, Send Messages, Send Messages in Threads, Embed Links |
+| User Install scopes | `applications.commands` |
 
-Open the install link to add the bot to a server. Direct messages need no
-install: once you share a server with the bot, use its commands from its
-profile.
+The install link asks whether to add the bot to a server or to your account.
+
+- **Server**: the commands work in that server's channels, for everyone.
+- **Account**: the commands follow you into any server, DM or group DM,
+  including ones the bot is not in. Playing works the same there: every
+  button press edits the card through its own interaction. What the bot
+  does on its own, removing the old card when a new game starts, goes
+  through the token of the command that sent the card, which Discord honours
+  for 15 minutes; past that the old card is left as it is, and its buttons
+  answer that the game is over. The hourly timeout tidy cannot reach such a
+  card at all, for the same reason. A server can turn off external apps, and
+  one with more than 25 members shows their answers only to you.
+
+The bot's own DM works with either install.
 
 ## 5. Commands
 
 Nothing to paste. The bot registers its slash commands from `commands.py`
-and syncs them with Discord at every startup; the log says `synced 3 slash
+and syncs them with Discord at every startup; the log says `synced 4 slash
 commands`. `python commands.py` prints the list:
 
 ```text
 /help - How to play, scoring, the leaderboard, and every command.
 /play - Start a new game of ten questions.
-/leaderboard - The best score for each name.
+/leaderboard - Best scores and total points, one row per name.
+/settings - Your leaderboard name, automatic adding and card tidying.
 ```
 
 A new or changed command can take a minute to show in the client. Restarting
-Discord makes it show at once.
+Discord makes it show at once. The sync also sends where each command may be
+used; commands synced before user installs were allowed stay off user installs
+until the bot restarts and syncs again.
 
 ## 6. `.env`
 
@@ -79,5 +94,5 @@ pip install -r requirements.txt
 python bot.py
 ```
 
-The log should show `synced 3 slash commands` and `connected as <name>`.
+The log should show `synced 4 slash commands` and `connected as <name>`.
 Then send `/help`, and walk the checklist in [`README.md`](README.md).

@@ -45,7 +45,8 @@ A Singapore MRT and LRT trivia game. Esplanade was once Convention Centre and Br
 ```text
 start - How to play, scoring, the leaderboard, and every command.
 play - Start a new game of ten questions.
-leaderboard - The best score for each name.
+leaderboard - Best scores and total points, one row per name.
+settings - Your leaderboard name, automatic adding and chat tidying.
 ```
 
 The bot also registers this list itself at every startup, so this step only

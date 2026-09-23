@@ -92,8 +92,9 @@ def final_lines(result: dict) -> list[dict]:
 
 
 def results_card(result: dict, button, user_id: int, run_id: str, name: str | None, note: str | None = None):
-    """Adding to the leaderboard in one tap under the Telegram first name, or
-    under another name typed next."""
+    """Adding to the leaderboard in one tap under the saved name (the
+    Telegram first name until one is picked), or under another name typed
+    next."""
     rich = r.join(
         [
             *final_lines(result),
@@ -113,28 +114,90 @@ def results_card(result: dict, button, user_id: int, run_id: str, name: str | No
     return rich, [add, [play, board]]
 
 
+def submitted_line(submitted: dict) -> dict:
+    """Where the name now stands on both boards."""
+    name = submitted["name"]
+    games = submitted.get("games") or 1
+    plural = "game" if games == 1 else "games"
+    md = [
+        f"Added as **{r.escape_md(name)}**.",
+        f"Best score **{submitted['best_score']}**, ranked **{submitted['rank']}**.",
+    ]
+    plain = [f"Added as {name}.", f"Best score {submitted['best_score']}, ranked {submitted['rank']}."]
+    if submitted.get("total") is not None:
+        md.append(f"Total **{submitted['total']}** over {games} {plural}, ranked **{submitted['total_rank']}**.")
+        plain.append(f"Total {submitted['total']} over {games} {plural}, ranked {submitted['total_rank']}.")
+    return r.para(" ".join(md), " ".join(plain))
+
+
 def submitted_card(result: dict, submitted: dict, button, user_id: int):
-    rich = r.join(
-        [
-            *final_lines(result),
-            r.para(
-                f"Added as **{r.escape_md(submitted['name'])}**. Best score **{submitted['best_score']}**, "
-                f"ranked **{submitted['rank']}**.",
-                f"Added as {submitted['name']}. Best score {submitted['best_score']}, ranked {submitted['rank']}.",
-            ),
-        ]
-    )
+    rich = r.join([*final_lines(result), submitted_line(submitted)])
     return rich, [[button("play", "Play again", user_id=user_id), button("leaderboard", "Leaderboard", user_id=user_id)]]
 
 
-def leaderboard_card(entries: list[dict], button, user_id: int, limit: int = 10):
-    parts = [r.heading("Leaderboard")]
+ON_OFF = {True: "On", False: "Off"}
+
+
+def settings_card(settings: dict, button, user_id: int, note: str | None = None):
+    name = settings["name"]
+    default = settings.get("name_is_default", False)
+    shown = f"{name} (your Telegram name)" if name and default else name or "Not set"
+    rich = r.join(
+        [
+            r.para(f"*{r.escape_md(note)}*", note) if note else None,
+            r.heading("Settings"),
+            r.table(
+                ["Setting", "Now"],
+                [
+                    ["Leaderboard name", shown],
+                    ["Add finished games automatically", ON_OFF[settings["auto_submit"]]],
+                    ["Remove old game cards", ON_OFF[settings["tidy_chat"]]],
+                ],
+            ),
+            r.text(
+                "Until you pick a leaderboard name, your Telegram first name is used. A name you set here or "
+                "type when adding a game is remembered instead; clear it to go back to your Telegram name. "
+                "With automatic adding on, every finished game goes on the leaderboard under it."
+            ),
+        ]
+    )
+
+    def toggle(key: str, label: str):
+        return [button("setting", f"{label}: {ON_OFF[settings[key]]}", key=key, user_id=user_id)]
+
+    name_row = [button("setname", "Change name" if name else "Set name", user_id=user_id)]
+    if name and not default:
+        name_row.append(button("setting", "Use Telegram name", key="name", user_id=user_id))
+    buttons = [
+        name_row,
+        toggle("auto_submit", "Add automatically"),
+        toggle("tidy_chat", "Remove old cards"),
+    ]
+    return rich, buttons
+
+
+def leaderboard_card(board: str, entries: list[dict], button, user_id: int, limit: int = 10):
+    """Either board, with a button that swaps to the other in place."""
+    if board == "total":
+        parts = [r.heading("Leaderboard: total points")]
+        table = r.table(
+            ["#", "Name", "Total", "Games"],
+            [[e["rank"], e["name"], e["total"], e["games"]] for e in entries[:limit]],
+        )
+        about = "Every game added to the leaderboard under a name, scores added up."
+        switch = button("leaderboard", "Best scores", board="best", user_id=user_id)
+    else:
+        parts = [r.heading("Leaderboard: best score")]
+        table = r.table(["#", "Name", "Score"], [[e["rank"], e["name"], e["score"]] for e in entries[:limit]])
+        about = "Each name's single best game."
+        switch = button("leaderboard", "Total points", board="total", user_id=user_id)
+
     if entries:
-        parts.append(r.table(["#", "Name", "Score"], [[e["rank"], e["name"], e["score"]] for e in entries[:limit]]))
-        parts.append(r.text("Each name's best game. Anyone who picks the same name shares its entry."))
+        parts.append(table)
+        parts.append(r.text(f"{about} Anyone who picks the same name shares its entry."))
     else:
         parts.append(r.text("No scores yet. Finish a game and add yours."))
-    return r.join(parts), [[button("play", "Play", user_id=user_id)]]
+    return r.join(parts), [[switch, button("play", "Play", user_id=user_id)]]
 
 
 def start_card(button, user_id: int, site_url: str, donation_url: str | None):
@@ -168,20 +231,31 @@ def start_card(button, user_id: int, site_url: str, donation_url: str | None):
             r.heading("Leaderboard", 2),
             r.text(
                 "Add a finished game in one tap under your Telegram first name, or pick another name of up to "
-                "20 characters, within an hour of starting it. The board shows each name's best game. Names are "
-                "not accounts: anyone who picks the same name shares its entry."
+                "20 characters, within an hour of starting it. There are two boards: best score, each name's "
+                "single best game, and total points, every game under a name added up. Names are not accounts: "
+                "anyone who picks the same name shares its entry."
+            ),
+            r.text(
+                "A name you pick is remembered in place of your Telegram name. Change it, or have every "
+                "finished game added automatically, in /settings."
+            ),
+            r.heading("Settings", 2),
+            r.text(
+                "/settings holds your leaderboard name, automatic adding, and whether old game cards are "
+                "removed to keep the chat tidy."
             ),
             r.heading("Commands", 2),
             r.table(["Command", "What it does"], [[f"/{name}", description] for name, description in COMMANDS]),
             r.heading("About", 2),
             r.text(
                 "There is no account. Games are kept against your Telegram user id so the game can find them "
-                "again, and games that never reach the leaderboard are deleted after two days. Only a name you "
+                "again, and games that never reach the leaderboard are deleted after two days. Your settings, "
+                "including your leaderboard name, are kept by the bot against the same id. Only a name you "
                 "choose to submit is ever shown. Works in private chats only."
             ),
             r.text(
-                "Facts come from Wikidata and Wikipedia, and the station list from the sgraildata project. The "
-                "same game runs in the browser, with the same leaderboard."
+                "Facts come from Wikidata, Wikipedia and Land Transport Guru, and the station list from the "
+                "sgraildata project. The same game runs in the browser, with the same leaderboard."
             ),
         ]
     )

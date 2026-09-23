@@ -17,6 +17,7 @@
    "structure": "elevated",
    "wikipedia": "Admiralty MRT station",
    "wikidata": "Q3267849",
+   "ltg": "https://landtransportguru.net/admiralty-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -38,6 +39,7 @@
    "structure": "elevated",
    "wikipedia": "Aljunied MRT station",
    "wikidata": "Q3272290",
+   "ltg": "https://landtransportguru.net/aljunied-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -58,6 +60,7 @@
    "structure": "elevated",
    "wikipedia": "Ang Mo Kio MRT station",
    "wikidata": "Q2266049",
+   "ltg": "https://landtransportguru.net/ang-mo-kio-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -72,13 +75,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2003-01-18",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/bakau-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Bangkit",
@@ -89,13 +96,17 @@
    "lines": [
     "BP"
    ],
-   "opened_date": null,
+   "opened_date": "1999-11-06",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/bangkit-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Bartley",
@@ -112,6 +123,7 @@
    "structure": "underground",
    "wikipedia": "Bartley MRT station",
    "wikidata": "Q1089462",
+   "ltg": "https://landtransportguru.net/bartley-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -134,6 +146,7 @@
    "structure": "underground",
    "wikipedia": "Bayfront MRT station",
    "wikidata": "Q1106644",
+   "ltg": "https://landtransportguru.net/bayfront-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikipedia"
@@ -156,6 +169,7 @@
    "structure": "underground",
    "wikipedia": "Bayshore MRT station",
    "wikidata": "Q18209994",
+   "ltg": "https://landtransportguru.net/bayshore-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -180,6 +194,7 @@
    "structure": "underground",
    "wikipedia": "Beauty World MRT station",
    "wikidata": "Q4877913",
+   "ltg": "https://landtransportguru.net/beauty-world-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -203,6 +218,7 @@
    "structure": "elevated",
    "wikipedia": "Bedok MRT station",
    "wikidata": "Q3272378",
+   "ltg": "https://landtransportguru.net/bedok-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -226,6 +242,7 @@
    "structure": "underground",
    "wikipedia": "Bedok North MRT station",
    "wikidata": "Q4879344",
+   "ltg": "https://landtransportguru.net/bedok-north-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -247,6 +264,7 @@
    "structure": "underground",
    "wikipedia": "Bedok Reservoir MRT station",
    "wikidata": "Q4879351",
+   "ltg": "https://landtransportguru.net/bedok-reservoir-station/",
    "sources": {
     "opened_date": "wikipedia",
     "structure": "wikidata"
@@ -269,6 +287,7 @@
    "structure": "underground",
    "wikipedia": "Bencoolen MRT station",
    "wikidata": "Q4886965",
+   "ltg": "https://landtransportguru.net/bencoolen-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikidata",
@@ -294,6 +313,7 @@
    "structure": "underground",
    "wikipedia": "Bendemeer MRT station",
    "wikidata": "Q11005410",
+   "ltg": "https://landtransportguru.net/bendemeer-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -320,6 +340,7 @@
    "structure": null,
    "wikipedia": "Bishan MRT station",
    "wikidata": "Q3234658",
+   "ltg": "https://landtransportguru.net/bishan-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia"
@@ -340,6 +361,7 @@
    "structure": "underground",
    "wikipedia": "Boon Keng MRT station",
    "wikidata": "Q2512039",
+   "ltg": "https://landtransportguru.net/boon-keng-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -362,6 +384,7 @@
    "structure": "elevated",
    "wikipedia": "Boon Lay MRT station",
    "wikidata": "Q3272275",
+   "ltg": "https://landtransportguru.net/boon-lay-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -389,6 +412,7 @@
    "structure": "underground",
    "wikipedia": "Botanic Gardens MRT station",
    "wikidata": "Q11117393",
+   "ltg": "https://landtransportguru.net/botanic-gardens-station/",
    "sources": {
     "opened_date": "wikipedia",
     "former_names": "wikipedia",
@@ -410,6 +434,7 @@
    "structure": "underground",
    "wikipedia": "Braddell MRT station",
    "wikidata": "Q1914874",
+   "ltg": "https://landtransportguru.net/braddell-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -432,6 +457,7 @@
    "structure": "underground",
    "wikipedia": "Bras Basah MRT station",
    "wikidata": "Q1089384",
+   "ltg": "https://landtransportguru.net/bras-basah-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -457,6 +483,7 @@
    "structure": "underground",
    "wikipedia": "Bright Hill MRT station",
    "wikidata": "Q7521549",
+   "ltg": "https://landtransportguru.net/bright-hill-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -479,6 +506,7 @@
    "structure": "underground",
    "wikipedia": "Buangkok MRT station",
    "wikidata": "Q3268520",
+   "ltg": "https://landtransportguru.net/buangkok-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -504,6 +532,7 @@
    "structure": "underground",
    "wikipedia": "Bugis MRT station",
    "wikidata": "Q3268537",
+   "ltg": "https://landtransportguru.net/bugis-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -527,6 +556,7 @@
    "structure": "elevated",
    "wikipedia": "Bukit Batok MRT station",
    "wikidata": "Q2057489",
+   "ltg": "https://landtransportguru.net/bukit-batok-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -550,6 +580,7 @@
    "structure": "elevated",
    "wikipedia": "Bukit Gombak MRT station",
    "wikidata": "Q2246144",
+   "ltg": "https://landtransportguru.net/bukit-gombak-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -577,6 +608,7 @@
    "structure": null,
    "wikipedia": "Bukit Panjang MRT/LRT station",
    "wikidata": "Q4265715",
+   "ltg": "https://landtransportguru.net/bukit-panjang-station/",
    "sources": {
     "opened_date": "wikipedia",
     "former_names": "wikipedia"
@@ -601,6 +633,7 @@
    "structure": null,
    "wikipedia": "Buona Vista MRT station",
    "wikidata": "Q3272258",
+   "ltg": "https://landtransportguru.net/buona-vista-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia"
@@ -625,6 +658,7 @@
    "structure": "underground",
    "wikipedia": "Caldecott MRT station",
    "wikidata": "Q3521474",
+   "ltg": "https://landtransportguru.net/caldecott-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -647,6 +681,7 @@
    "structure": "elevated",
    "wikipedia": "Canberra MRT station",
    "wikidata": "Q18209311",
+   "ltg": "https://landtransportguru.net/canberra-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -670,6 +705,7 @@
    "structure": "underground",
    "wikipedia": "Cantonment MRT station",
    "wikidata": "Q19580291",
+   "ltg": "https://landtransportguru.net/cantonment-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -695,6 +731,7 @@
    "structure": "underground",
    "wikipedia": "Cashew MRT station",
    "wikidata": "Q1115504",
+   "ltg": "https://landtransportguru.net/cashew-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -716,6 +753,7 @@
    "structure": "underground",
    "wikipedia": "Changi Airport MRT station",
    "wikidata": "Q3268527",
+   "ltg": "https://landtransportguru.net/changi-airport-station/",
    "sources": {
     "opened_date": "wikipedia",
     "structure": "wikidata"
@@ -730,13 +768,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2013-01-01",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/cheng-lim-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Chinatown",
@@ -757,6 +799,7 @@
    "structure": "underground",
    "wikipedia": "Chinatown MRT station",
    "wikidata": "Q3234439",
+   "ltg": "https://landtransportguru.net/chinatown-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -780,6 +823,7 @@
    "structure": "elevated",
    "wikipedia": "Chinese Garden MRT station",
    "wikidata": "Q3272301",
+   "ltg": "https://landtransportguru.net/chinese-garden-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -805,6 +849,7 @@
    "structure": "elevated",
    "wikipedia": "Choa Chu Kang MRT/LRT station",
    "wikidata": "Q2236720",
+   "ltg": "https://landtransportguru.net/choa-chu-kang-station/",
    "sources": {
     "opened_date": "wikipedia",
     "former_names": "wikipedia",
@@ -830,6 +875,7 @@
    "structure": "underground",
    "wikipedia": "City Hall MRT station",
    "wikidata": "Q1901870",
+   "ltg": "https://landtransportguru.net/city-hall-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -852,6 +898,7 @@
    "structure": "underground",
    "wikipedia": "Clarke Quay MRT station",
    "wikidata": "Q2012051",
+   "ltg": "https://landtransportguru.net/clarke-quay-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -872,6 +919,7 @@
    "structure": "elevated",
    "wikipedia": "Clementi MRT station",
    "wikidata": "Q3272296",
+   "ltg": "https://landtransportguru.net/clementi-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -894,6 +942,7 @@
    "structure": "elevated",
    "wikipedia": "Commonwealth MRT station",
    "wikidata": "Q3272345",
+   "ltg": "https://landtransportguru.net/commonwealth-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -909,13 +958,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2003-01-18",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/compassvale-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Coral Edge",
@@ -926,13 +979,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2005-01-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/coral-edge-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Cove",
@@ -943,13 +1000,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2005-01-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/cove-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Dakota",
@@ -968,6 +1029,7 @@
    "structure": "underground",
    "wikipedia": "Dakota MRT station",
    "wikidata": "Q1089352",
+   "ltg": "https://landtransportguru.net/dakota-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -983,13 +1045,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2011-06-20",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": "Damai LRT station",
    "wikidata": "Q5211922",
-   "sources": {}
+   "ltg": "https://landtransportguru.net/damai-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Dhoby Ghaut",
@@ -1010,6 +1076,7 @@
    "structure": "underground",
    "wikipedia": "Dhoby Ghaut MRT station",
    "wikidata": "Q3234475",
+   "ltg": "https://landtransportguru.net/dhoby-ghaut-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikipedia"
@@ -1032,6 +1099,7 @@
    "structure": "elevated",
    "wikipedia": "Dover MRT station",
    "wikidata": "Q3272303",
+   "ltg": "https://landtransportguru.net/dover-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1055,6 +1123,7 @@
    "structure": "underground",
    "wikipedia": "Downtown MRT station",
    "wikidata": "Q5303492",
+   "ltg": "https://landtransportguru.net/downtown-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1079,6 +1148,7 @@
    "structure": "underground",
    "wikipedia": "Esplanade MRT station",
    "wikidata": "Q1089392",
+   "ltg": "https://landtransportguru.net/esplanade-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1100,6 +1170,7 @@
    "structure": "elevated",
    "wikipedia": "Eunos MRT station",
    "wikidata": "Q3272360",
+   "ltg": "https://landtransportguru.net/eunos-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -1122,6 +1193,7 @@
    "structure": null,
    "wikipedia": "Expo MRT station",
    "wikidata": "Q3268514",
+   "ltg": "https://landtransportguru.net/expo-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia"
@@ -1136,13 +1208,17 @@
    "lines": [
     "BP"
    ],
-   "opened_date": null,
+   "opened_date": "1999-11-06",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/fajar-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Farmway",
@@ -1153,13 +1229,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2007-11-15",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/farmway-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Farrer Park",
@@ -1176,6 +1256,7 @@
    "structure": "underground",
    "wikipedia": "Farrer Park MRT station",
    "wikidata": "Q612284",
+   "ltg": "https://landtransportguru.net/farrer-park-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -1199,6 +1280,7 @@
    "structure": "underground",
    "wikipedia": "Farrer Road MRT station",
    "wikidata": "Q3524122",
+   "ltg": "https://landtransportguru.net/farrer-road-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1214,13 +1296,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2005-01-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/fernvale-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Fort Canning",
@@ -1239,6 +1325,7 @@
    "structure": "underground",
    "wikipedia": "Fort Canning MRT station",
    "wikidata": "Q3524382",
+   "ltg": "https://landtransportguru.net/fort-canning-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikidata",
@@ -1264,6 +1351,7 @@
    "structure": "underground",
    "wikipedia": "Gardens by the Bay MRT station",
    "wikidata": "Q5522477",
+   "ltg": "https://landtransportguru.net/gardens-by-the-bay-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1288,6 +1376,7 @@
    "structure": "underground",
    "wikipedia": "Geylang Bahru MRT station",
    "wikidata": "Q5554997",
+   "ltg": "https://landtransportguru.net/geylang-bahru-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1312,6 +1401,7 @@
    "structure": "underground",
    "wikipedia": "Great World MRT station",
    "wikidata": "Q5600268",
+   "ltg": "https://landtransportguru.net/great-world-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1335,6 +1425,7 @@
    "structure": "elevated",
    "wikipedia": "Gul Circle MRT station",
    "wikidata": "Q5617139",
+   "ltg": "https://landtransportguru.net/gul-circle-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1360,6 +1451,7 @@
    "structure": "underground",
    "wikipedia": "HarbourFront MRT station",
    "wikidata": "Q3272355",
+   "ltg": "https://landtransportguru.net/harbourfront-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1381,6 +1473,7 @@
    "structure": "underground",
    "wikipedia": "Havelock MRT station",
    "wikidata": "Q5683584",
+   "ltg": "https://landtransportguru.net/havelock-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -1403,6 +1496,7 @@
    "structure": "underground",
    "wikipedia": "Haw Par Villa MRT station",
    "wikidata": "Q3524310",
+   "ltg": "https://landtransportguru.net/haw-par-villa-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1427,6 +1521,7 @@
    "structure": "underground",
    "wikipedia": "Hillview MRT station",
    "wikidata": "Q3521438",
+   "ltg": "https://landtransportguru.net/hillview-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1451,6 +1546,7 @@
    "structure": "underground",
    "wikipedia": "Holland Village MRT station",
    "wikidata": "Q1097460",
+   "ltg": "https://landtransportguru.net/holland-village-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1472,6 +1568,7 @@
    "structure": "underground",
    "wikipedia": "Hougang MRT station",
    "wikidata": "Q2057180",
+   "ltg": "https://landtransportguru.net/hougang-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -1493,6 +1590,7 @@
    "structure": "underground",
    "wikipedia": "Hume MRT station",
    "wikidata": "Q62004591",
+   "ltg": "https://landtransportguru.net/hume-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -1515,6 +1613,7 @@
    "structure": "underground",
    "wikipedia": "Jalan Besar MRT station",
    "wikidata": "Q11007149",
+   "ltg": "https://landtransportguru.net/jalan-besar-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1530,13 +1629,17 @@
    "lines": [
     "BP"
    ],
-   "opened_date": null,
+   "opened_date": "1999-11-06",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/jelapang-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Joo Koon",
@@ -1553,6 +1656,7 @@
    "structure": "elevated",
    "wikipedia": "Joo Koon MRT station",
    "wikidata": "Q3271443",
+   "ltg": "https://landtransportguru.net/joo-koon-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -1578,6 +1682,7 @@
    "structure": "elevated",
    "wikipedia": "Jurong East MRT station",
    "wikidata": "Q3121386",
+   "ltg": "https://landtransportguru.net/jurong-east-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1593,13 +1698,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2005-01-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/kadaloor-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Kaki Bukit",
@@ -1616,6 +1725,7 @@
    "structure": "underground",
    "wikipedia": "Kaki Bukit MRT station",
    "wikidata": "Q3524442",
+   "ltg": "https://landtransportguru.net/kaki-bukit-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -1638,6 +1748,7 @@
    "structure": "elevated",
    "wikipedia": "Kallang MRT station",
    "wikidata": "Q3272369",
+   "ltg": "https://landtransportguru.net/kallang-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1653,13 +1764,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2003-01-18",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/kangkar-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Katong Park",
@@ -1678,6 +1793,7 @@
    "structure": "underground",
    "wikipedia": "Katong Park MRT station",
    "wikidata": "Q18387296",
+   "ltg": "https://landtransportguru.net/katong-park-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -1694,13 +1810,17 @@
    "lines": [
     "BP"
    ],
-   "opened_date": null,
+   "opened_date": "1999-11-06",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/keat-hong-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Kembangan",
@@ -1719,6 +1839,7 @@
    "structure": "elevated",
    "wikipedia": "Kembangan MRT station",
    "wikidata": "Q3272325",
+   "ltg": "https://landtransportguru.net/kembangan-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1742,6 +1863,7 @@
    "structure": "underground",
    "wikipedia": "Kent Ridge MRT station",
    "wikidata": "Q6391878",
+   "ltg": "https://landtransportguru.net/kent-ridge-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1766,6 +1888,7 @@
    "structure": "underground",
    "wikipedia": "Keppel MRT station",
    "wikidata": "Q20983869",
+   "ltg": "https://landtransportguru.net/keppel-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -1791,6 +1914,7 @@
    "structure": "elevated",
    "wikipedia": "Khatib MRT station",
    "wikidata": "Q2152805",
+   "ltg": "https://landtransportguru.net/khatib-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1815,6 +1939,7 @@
    "structure": "underground",
    "wikipedia": "King Albert Park MRT station",
    "wikidata": "Q3524499",
+   "ltg": "https://landtransportguru.net/king-albert-park-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -1837,6 +1962,7 @@
    "structure": "underground",
    "wikipedia": "Kovan MRT station",
    "wikidata": "Q2007528",
+   "ltg": "https://landtransportguru.net/kovan-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -1857,6 +1983,7 @@
    "structure": "elevated",
    "wikipedia": "Kranji MRT station",
    "wikidata": "Q2598513",
+   "ltg": "https://landtransportguru.net/kranji-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -1871,13 +1998,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2015-06-27",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/kupang-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Labrador Park",
@@ -1897,6 +2028,7 @@
    "structure": "underground",
    "wikipedia": "Labrador Park MRT station",
    "wikidata": "Q3521325",
+   "ltg": "https://landtransportguru.net/labrador-park-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1920,6 +2052,7 @@
    "structure": "elevated",
    "wikipedia": "Lakeside MRT station",
    "wikidata": "Q3272255",
+   "ltg": "https://landtransportguru.net/lakeside-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1944,6 +2077,7 @@
    "structure": "underground",
    "wikipedia": "Lavender MRT station",
    "wikidata": "Q3272337",
+   "ltg": "https://landtransportguru.net/lavender-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -1959,13 +2093,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2005-01-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/layar-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Lentor",
@@ -1985,6 +2123,7 @@
    "structure": "underground",
    "wikipedia": "Lentor MRT station",
    "wikidata": "Q6523392",
+   "ltg": "https://landtransportguru.net/lentor-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2010,6 +2149,7 @@
    "structure": "underground",
    "wikipedia": "Little India MRT station",
    "wikidata": "Q3194232",
+   "ltg": "https://landtransportguru.net/little-india-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2033,6 +2173,7 @@
    "structure": "underground",
    "wikipedia": "Lorong Chuan MRT station",
    "wikidata": "Q1089345",
+   "ltg": "https://landtransportguru.net/lorong-chuan-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2058,6 +2199,7 @@
    "structure": "underground",
    "wikipedia": "MacPherson MRT station",
    "wikidata": "Q1089389",
+   "ltg": "https://landtransportguru.net/macpherson-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2086,6 +2228,7 @@
    "structure": "underground",
    "wikipedia": "Marina Bay MRT station",
    "wikidata": "Q2292422",
+   "ltg": "https://landtransportguru.net/marina-bay-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -2110,6 +2253,7 @@
    "structure": "underground",
    "wikipedia": "Marina South Pier MRT station",
    "wikidata": "Q3536328",
+   "ltg": "https://landtransportguru.net/marina-south-pier-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2133,6 +2277,7 @@
    "structure": "underground",
    "wikipedia": "Marine Parade MRT station",
    "wikidata": "Q17611609",
+   "ltg": "https://landtransportguru.net/marine-parade-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -2155,6 +2300,7 @@
    "structure": "underground",
    "wikipedia": "Marine Terrace MRT station",
    "wikidata": "Q17611611",
+   "ltg": "https://landtransportguru.net/marine-terrace-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -2177,6 +2323,7 @@
    "structure": "elevated",
    "wikipedia": "Marsiling MRT station",
    "wikidata": "Q2346222",
+   "ltg": "https://landtransportguru.net/marsiling-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2201,6 +2348,7 @@
    "structure": "underground",
    "wikipedia": "Marymount MRT station",
    "wikidata": "Q1089474",
+   "ltg": "https://landtransportguru.net/marymount-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2224,6 +2372,7 @@
    "structure": "underground",
    "wikipedia": "Mattar MRT station",
    "wikidata": "Q11007759",
+   "ltg": "https://landtransportguru.net/mattar-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2248,6 +2397,7 @@
    "structure": "underground",
    "wikipedia": "Maxwell MRT station",
    "wikidata": "Q6796128",
+   "ltg": "https://landtransportguru.net/maxwell-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -2273,6 +2423,7 @@
    "structure": "underground",
    "wikipedia": "Mayflower MRT station",
    "wikidata": "Q15693078",
+   "ltg": "https://landtransportguru.net/mayflower-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2288,13 +2439,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2005-01-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/meridian-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Mountbatten",
@@ -2314,6 +2469,7 @@
    "structure": "underground",
    "wikipedia": "Mountbatten MRT station",
    "wikidata": "Q1089377",
+   "ltg": "https://landtransportguru.net/mountbatten-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2335,6 +2491,7 @@
    "structure": "underground",
    "wikipedia": "Napier MRT station",
    "wikidata": "Q6964915",
+   "ltg": "https://landtransportguru.net/napier-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -2359,6 +2516,7 @@
    "structure": "underground",
    "wikipedia": "Newton MRT station",
    "wikidata": "Q2782342",
+   "ltg": "https://landtransportguru.net/newton-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2374,13 +2532,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2014-06-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/nibong-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Nicoll Highway",
@@ -2400,6 +2562,7 @@
    "structure": "underground",
    "wikipedia": "Nicoll Highway MRT station",
    "wikidata": "Q4217206",
+   "ltg": "https://landtransportguru.net/nicoll-highway-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -2424,6 +2587,7 @@
    "structure": "underground",
    "wikipedia": "Novena MRT station",
    "wikidata": "Q2404134",
+   "ltg": "https://landtransportguru.net/novena-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2439,13 +2603,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2007-06-15",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/oasis-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Orchard",
@@ -2467,6 +2635,7 @@
    "structure": "underground",
    "wikipedia": "Orchard MRT station",
    "wikidata": "Q2641398",
+   "ltg": "https://landtransportguru.net/orchard-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2491,6 +2660,7 @@
    "structure": "underground",
    "wikipedia": "Orchard Boulevard MRT station",
    "wikidata": "Q7100179",
+   "ltg": "https://landtransportguru.net/orchard-boulevard-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2516,6 +2686,7 @@
    "structure": "underground",
    "wikipedia": "Outram Park MRT station",
    "wikidata": "Q2524803",
+   "ltg": "https://landtransportguru.net/outram-park-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikipedia"
@@ -2538,6 +2709,7 @@
    "structure": "underground",
    "wikipedia": "Pasir Panjang MRT station",
    "wikidata": "Q7142160",
+   "ltg": "https://landtransportguru.net/pasir-panjang-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2559,6 +2731,7 @@
    "structure": "elevated",
    "wikipedia": "Pasir Ris MRT station",
    "wikidata": "Q254212",
+   "ltg": "https://landtransportguru.net/pasir-ris-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -2582,6 +2755,7 @@
    "structure": null,
    "wikipedia": "Paya Lebar MRT station",
    "wikidata": "Q3272113",
+   "ltg": "https://landtransportguru.net/paya-lebar-station/",
    "sources": {
     "opened_date": "wikidata"
    }
@@ -2595,13 +2769,17 @@
    "lines": [
     "BP"
    ],
-   "opened_date": null,
+   "opened_date": "1999-11-06",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/pending-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Petir",
@@ -2612,13 +2790,17 @@
    "lines": [
     "BP"
    ],
-   "opened_date": null,
+   "opened_date": "1999-11-06",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/petir-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Phoenix",
@@ -2629,13 +2811,17 @@
    "lines": [
     "BP"
    ],
-   "opened_date": null,
+   "opened_date": "1999-11-06",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/phoenix-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Pioneer",
@@ -2652,6 +2838,7 @@
    "structure": "elevated",
    "wikipedia": "Pioneer MRT station",
    "wikidata": "Q3271425",
+   "ltg": "https://landtransportguru.net/pioneer-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -2674,6 +2861,7 @@
    "structure": "underground",
    "wikipedia": "Potong Pasir MRT station",
    "wikidata": "Q2030579",
+   "ltg": "https://landtransportguru.net/potong-pasir-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2699,6 +2887,7 @@
    "structure": "underground",
    "wikipedia": "Prince Edward Road MRT station",
    "wikidata": "Q22082862",
+   "ltg": "https://landtransportguru.net/prince-edward-road-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -2727,6 +2916,7 @@
    "structure": "underground",
    "wikipedia": "Promenade MRT station",
    "wikidata": "Q1089363",
+   "ltg": "https://landtransportguru.net/promenade-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikidata",
@@ -2751,6 +2941,7 @@
    "structure": null,
    "wikipedia": "Punggol MRT/LRT station",
    "wikidata": "Q3232625",
+   "ltg": "https://landtransportguru.net/punggol-station/",
    "sources": {
     "opened_date": "wikidata"
    }
@@ -2770,6 +2961,7 @@
    "structure": "underground",
    "wikipedia": "Punggol Coast MRT station",
    "wikidata": "Q30643856",
+   "ltg": "https://landtransportguru.net/punggol-coast-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -2784,13 +2976,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2016-12-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/punggol-point-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Queenstown",
@@ -2810,6 +3006,7 @@
    "structure": "elevated",
    "wikipedia": "Queenstown MRT station",
    "wikidata": "Q3272270",
+   "ltg": "https://landtransportguru.net/queenstown-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2835,6 +3032,7 @@
    "structure": "underground",
    "wikipedia": "Raffles Place MRT station",
    "wikidata": "Q3234430",
+   "ltg": "https://landtransportguru.net/raffles-place-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2850,13 +3048,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2003-01-18",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/ranggung-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Redhill",
@@ -2875,6 +3077,7 @@
    "structure": "elevated",
    "wikipedia": "Redhill MRT station",
    "wikidata": "Q1055296",
+   "ltg": "https://landtransportguru.net/redhill-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -2890,13 +3093,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2005-01-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/renjong-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Riviera",
@@ -2913,6 +3120,7 @@
    "structure": "elevated",
    "wikipedia": "Riviera MRT/LRT station",
    "wikidata": "Q7338869",
+   "ltg": "https://landtransportguru.net/riviera-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -2936,6 +3144,7 @@
    "structure": "underground",
    "wikipedia": "Rochor MRT station",
    "wikidata": "Q1117735",
+   "ltg": "https://landtransportguru.net/rochor-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikidata",
@@ -2952,13 +3161,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2003-01-18",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/rumbia-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Sam Kee",
@@ -2969,13 +3182,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2016-02-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/sam-kee-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Samudera",
@@ -2986,13 +3203,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2017-03-31",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/samudera-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Segar",
@@ -3003,13 +3224,17 @@
    "lines": [
     "BP"
    ],
-   "opened_date": null,
+   "opened_date": "1999-11-06",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/segar-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Sembawang",
@@ -3026,6 +3251,7 @@
    "structure": "elevated",
    "wikipedia": "Sembawang MRT station",
    "wikidata": "Q2591642",
+   "ltg": "https://landtransportguru.net/sembawang-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -3048,6 +3274,7 @@
    "structure": null,
    "wikipedia": "Sengkang MRT/LRT station",
    "wikidata": "Q3234147",
+   "ltg": "https://landtransportguru.net/sengkang-station/",
    "sources": {
     "opened_date": "wikidata"
    }
@@ -3061,13 +3288,17 @@
    "lines": [
     "BP"
    ],
-   "opened_date": null,
+   "opened_date": "1999-11-06",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/senja-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Serangoon",
@@ -3086,6 +3317,7 @@
    "structure": "underground",
    "wikipedia": "Serangoon MRT station",
    "wikidata": "Q2295436",
+   "ltg": "https://landtransportguru.net/serangoon-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikipedia"
@@ -3109,6 +3341,7 @@
    "structure": "underground",
    "wikipedia": "Shenton Way MRT station",
    "wikidata": "Q7494332",
+   "ltg": "https://landtransportguru.net/shenton-way-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -3131,6 +3364,7 @@
    "structure": "underground",
    "wikipedia": "Siglap MRT station",
    "wikidata": "Q18378404",
+   "ltg": "https://landtransportguru.net/siglap-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -3153,6 +3387,7 @@
    "structure": "elevated",
    "wikipedia": "Simei MRT station",
    "wikidata": "Q3272118",
+   "ltg": "https://landtransportguru.net/simei-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3177,6 +3412,7 @@
    "structure": "underground",
    "wikipedia": "Sixth Avenue MRT station",
    "wikidata": "Q3524567",
+   "ltg": "https://landtransportguru.net/sixth-avenue-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3200,6 +3436,7 @@
    "structure": "underground",
    "wikipedia": "Somerset MRT station",
    "wikidata": "Q2208305",
+   "ltg": "https://landtransportguru.net/somerset-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3215,13 +3452,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2014-06-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/soo-teck-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "South View",
@@ -3232,13 +3473,17 @@
    "lines": [
     "BP"
    ],
-   "opened_date": null,
+   "opened_date": "1999-11-06",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/south-view-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Springleaf",
@@ -3258,6 +3503,7 @@
    "structure": "underground",
    "wikipedia": "Springleaf MRT station",
    "wikidata": "Q7581151",
+   "ltg": "https://landtransportguru.net/springleaf-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3282,6 +3528,7 @@
    "structure": "underground",
    "wikipedia": "Stadium MRT station",
    "wikidata": "Q1089469",
+   "ltg": "https://landtransportguru.net/stadium-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3308,6 +3555,7 @@
    "structure": "underground",
    "wikipedia": "Stevens MRT station",
    "wikidata": "Q3524618",
+   "ltg": "https://landtransportguru.net/stevens-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3323,13 +3571,17 @@
    "lines": [
     "PG"
    ],
-   "opened_date": null,
+   "opened_date": "2014-06-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/sumang-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Tai Seng",
@@ -3349,6 +3601,7 @@
    "structure": "underground",
    "wikipedia": "Tai Seng MRT station",
    "wikidata": "Q1089339",
+   "ltg": "https://landtransportguru.net/tai-seng-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3374,6 +3627,7 @@
    "structure": null,
    "wikipedia": "Tampines MRT station",
    "wikidata": "Q3272264",
+   "ltg": "https://landtransportguru.net/tampines-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia"
@@ -3394,6 +3648,7 @@
    "structure": "underground",
    "wikipedia": "Tampines East MRT station",
    "wikidata": "Q7681800",
+   "ltg": "https://landtransportguru.net/tampines-east-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -3417,6 +3672,7 @@
    "structure": "underground",
    "wikipedia": "Tampines West MRT station",
    "wikidata": "Q7681810",
+   "ltg": "https://landtransportguru.net/tampines-west-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3443,6 +3699,7 @@
    "structure": "underground",
    "wikipedia": "Tan Kah Kee MRT station",
    "wikidata": "Q12983052",
+   "ltg": "https://landtransportguru.net/tan-kah-kee-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3468,6 +3725,7 @@
    "structure": "elevated",
    "wikipedia": "Tanah Merah MRT station",
    "wikidata": "Q3272313",
+   "ltg": "https://landtransportguru.net/tanah-merah-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3491,6 +3749,7 @@
    "structure": "underground",
    "wikipedia": "Tanjong Katong MRT station",
    "wikidata": "Q18209162",
+   "ltg": "https://landtransportguru.net/tanjong-katong-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3514,6 +3773,7 @@
    "structure": "underground",
    "wikipedia": "Tanjong Pagar MRT station",
    "wikidata": "Q3272333",
+   "ltg": "https://landtransportguru.net/tanjong-pagar-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3537,6 +3797,7 @@
    "structure": "underground",
    "wikipedia": "Tanjong Rhu MRT station",
    "wikidata": "Q18387904",
+   "ltg": "https://landtransportguru.net/tanjong-rhu-station/",
    "sources": {
     "opened_date": "wikidata",
     "depth_m": "wikipedia",
@@ -3559,6 +3820,7 @@
    "structure": "elevated",
    "wikipedia": "Teck Lee LRT station",
    "wikidata": "Q7692707",
+   "ltg": "https://landtransportguru.net/teck-lee-station/",
    "sources": {
     "opened_date": "wikipedia",
     "structure": "wikidata"
@@ -3573,13 +3835,17 @@
    "lines": [
     "BP"
    ],
-   "opened_date": null,
+   "opened_date": "1999-11-06",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/teck-whye-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Telok Ayer",
@@ -3598,6 +3864,7 @@
    "structure": "underground",
    "wikipedia": "Telok Ayer MRT station",
    "wikidata": "Q7697794",
+   "ltg": "https://landtransportguru.net/telok-ayer-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3621,6 +3888,7 @@
    "structure": "underground",
    "wikipedia": "Telok Blangah MRT station",
    "wikidata": "Q7697798",
+   "ltg": "https://landtransportguru.net/telok-blangah-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3636,13 +3904,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2005-01-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/thanggam-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Tiong Bahru",
@@ -3659,6 +3931,7 @@
    "structure": "underground",
    "wikipedia": "Tiong Bahru MRT station",
    "wikidata": "Q3272318",
+   "ltg": "https://landtransportguru.net/tiong-bahru-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -3679,6 +3952,7 @@
    "structure": "underground",
    "wikipedia": "Toa Payoh MRT station",
    "wikidata": "Q2672672",
+   "ltg": "https://landtransportguru.net/toa-payoh-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -3693,13 +3967,17 @@
    "lines": [
     "SK"
    ],
-   "opened_date": null,
+   "opened_date": "2005-01-29",
    "depth_m": null,
    "former_names": [],
-   "structure": null,
+   "structure": "elevated",
    "wikipedia": null,
    "wikidata": null,
-   "sources": {}
+   "ltg": "https://landtransportguru.net/tongkang-station/",
+   "sources": {
+    "opened_date": "ltg",
+    "structure": "ltg"
+   }
   },
   {
    "name_en": "Tuas Crescent",
@@ -3716,6 +3994,7 @@
    "structure": "elevated",
    "wikipedia": "Tuas Crescent MRT station",
    "wikidata": "Q3537127",
+   "ltg": "https://landtransportguru.net/tuas-crescent-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -3736,6 +4015,7 @@
    "structure": "elevated",
    "wikipedia": "Tuas Link MRT station",
    "wikidata": "Q11149382",
+   "ltg": "https://landtransportguru.net/tuas-link-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -3758,6 +4038,7 @@
    "structure": "elevated",
    "wikipedia": "Tuas West Road MRT station",
    "wikidata": "Q3537087",
+   "ltg": "https://landtransportguru.net/tuas-west-road-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3781,6 +4062,7 @@
    "structure": "underground",
    "wikipedia": "Ubi MRT station",
    "wikidata": "Q3521374",
+   "ltg": "https://landtransportguru.net/ubi-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3804,6 +4086,7 @@
    "structure": "underground",
    "wikipedia": "Upper Changi MRT station",
    "wikidata": "Q7898559",
+   "ltg": "https://landtransportguru.net/upper-changi-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3828,6 +4111,7 @@
    "structure": "underground",
    "wikipedia": "Upper Thomson MRT station",
    "wikidata": "Q7898958",
+   "ltg": "https://landtransportguru.net/upper-thomson-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3851,6 +4135,7 @@
    "structure": null,
    "wikipedia": "Woodlands MRT station",
    "wikidata": "Q3267838",
+   "ltg": "https://landtransportguru.net/woodlands-station/",
    "sources": {
     "opened_date": "wikidata"
    }
@@ -3873,6 +4158,7 @@
    "structure": "underground",
    "wikipedia": "Woodlands North MRT station",
    "wikidata": "Q8032946",
+   "ltg": "https://landtransportguru.net/woodlands-north-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3897,6 +4183,7 @@
    "structure": "underground",
    "wikipedia": "Woodlands South MRT station",
    "wikidata": "Q8032966",
+   "ltg": "https://landtransportguru.net/woodlands-south-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3918,6 +4205,7 @@
    "structure": "underground",
    "wikipedia": "Woodleigh MRT station",
    "wikidata": "Q2398515",
+   "ltg": "https://landtransportguru.net/woodleigh-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -3940,6 +4228,7 @@
    "structure": "elevated",
    "wikipedia": "Yew Tee MRT station",
    "wikidata": "Q2285411",
+   "ltg": "https://landtransportguru.net/yew-tee-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -3961,6 +4250,7 @@
    "structure": "elevated",
    "wikipedia": "Yio Chu Kang MRT station",
    "wikidata": "Q1903146",
+   "ltg": "https://landtransportguru.net/yio-chu-kang-station/",
    "sources": {
     "opened_date": "wikidata",
     "structure": "wikidata"
@@ -3983,6 +4273,7 @@
    "structure": "elevated",
    "wikipedia": "Yishun MRT station",
    "wikidata": "Q2944154",
+   "ltg": "https://landtransportguru.net/yishun-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",
@@ -4006,6 +4297,7 @@
    "structure": "underground",
    "wikipedia": "One-north MRT station",
    "wikidata": "Q1097449",
+   "ltg": "https://landtransportguru.net/one-north-station/",
    "sources": {
     "opened_date": "wikidata",
     "former_names": "wikipedia",

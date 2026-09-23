@@ -7,6 +7,11 @@ there, the English Wikipedia infobox fills it: that is where former names and
 most depths are. Joined to main-site/data/stations.geojson by English name,
 through each station's Wikipedia article and its Wikidata item.
 
+Land Transport Guru's station pages come third, for opening date and
+structure only, from the fact box at the top of each page and never from its
+prose. It fills what the other two leave empty, mostly LRT stops, and where
+it disagrees with them the run says so, for checking by eye.
+
 Writes scripts/facts.json, which seed_supabase.py loads. Nothing here runs
 at request time. Standard library only.
 """
@@ -28,6 +33,11 @@ OUT = ROOT / "scripts" / "facts.json"
 
 WDQS = "https://query.wikidata.org/sparql"
 WIKIPEDIA = "https://en.wikipedia.org/w/api.php"
+LTG = "https://landtransportguru.net"
+# Posts, where the station pages are. robots.txt disallows only wp-admin.
+LTG_SITEMAPS = ["post-sitemap.xml", "post-sitemap2.xml", "post-sitemap3.xml", "addl-sitemap.xml"]
+# One page a second.
+LTG_DELAY_S = 1.0
 USER_AGENT = "mrttrivia-seed/1.0 (https://mrttrivia.uwuapps.org; one-time enrichment)"
 
 # Station code prefix to line code, as MRT Station Guesser's seed maps them
@@ -182,10 +192,88 @@ def infobox_former(value: str, current: str) -> list[str]:
     return out
 
 
+STRUCTURES = {"underground", "elevated", "at-grade"}
+
+
 def structure_kinds(value: str) -> set[str]:
+    """Kinds named in a structure field. "Subsurface" (a station in a cutting,
+    such as Bishan's North-South Line platforms) is its own kind, outside
+    STRUCTURES, so a station with it never gets a structure."""
     text = plain(value).lower()
-    return {k for k, pat in (("underground", r"underground"), ("elevated", r"elevated|viaduct"),
-                             ("at-grade", r"at[- ]grade|ground level|surface")) if re.search(pat, text)}
+    kinds = {k for k, pat in (("underground", r"underground"), ("elevated", r"elevated|viaduct"),
+                              ("at-grade", r"at[- ]grade|ground level|(?<!sub)surface")) if re.search(pat, text)}
+    if "subsurface" in text:
+        kinds.add("subsurface")
+    return kinds
+
+
+# Land Transport Guru.
+
+
+def get_text(url: str) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as res:
+                return res.read().decode("utf-8", "replace")
+        except Exception as err:  # noqa: BLE001 - retry a little, like the others
+            if attempt == 2:
+                raise
+            print(f"  retrying after {err!r}", file=sys.stderr)
+            time.sleep(5 * (attempt + 1))
+    return ""
+
+
+def ltg_pages() -> dict[str, str]:
+    """Normalised station name -> its page, from the sitemaps."""
+    pages = {}
+    for sitemap in LTG_SITEMAPS:
+        for url in re.findall(r"<loc><!\[CDATA\[([^\]]+)\]\]></loc>", get_text(f"{LTG}/{sitemap}")):
+            m = re.match(rf"{re.escape(LTG)}/([a-z0-9-]+)-station/$", url)
+            if m:
+                pages.setdefault(norm(m.group(1)), url)
+    return pages
+
+
+LTG_FIELDS = {"address": "address", "line served": "lines", "lines served": "lines", "operator": "operators",
+              "operators": "operators", "structure": "structure", "platform": "platform", "platforms": "platform",
+              "opened": "opened", "opened on": "opened"}
+
+
+def ltg_box(url: str) -> dict[str, list[str]]:
+    """The fact box at the top of a station page: field -> its lines, such as
+    opened -> ["12 Dec 1987 (NSL)", "20 Jun 2003 (NEL)"]. It ends where the
+    first paragraph of prose begins."""
+    raw = re.sub(r"(?s)<(script|style)\b.*?</\1>", "", get_text(url))
+    raw = re.sub(r"<br\s*/?>|</(p|tr|li|h\d|div|td|th)>", "\n", raw)
+    lines = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", l))).strip() for l in raw.split("\n")]
+    lines = [l for l in lines if l]
+    box, field = {}, None
+    start = next((i for i, l in enumerate(lines) if l == "Address"), None)
+    if start is None:
+        return box
+    for line in lines[start:]:
+        if len(line) > 120:
+            break
+        key = LTG_FIELDS.get(line.lower())
+        if key:
+            field = key
+            box.setdefault(field, [])
+        elif field:
+            box[field].append(line)
+    return box
+
+
+MONTHS_SHORT = {m[:3]: i for m, i in MONTHS.items()}
+
+
+def ltg_dates(values: list[str]) -> list[str]:
+    out = []
+    for v in values:
+        m = re.match(r"(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})", v)
+        if m and m[2].lower() in MONTHS_SHORT:
+            out.append(f"{m[3]}-{MONTHS_SHORT[m[2].lower()]:02d}-{int(m[1]):02d}")
+    return sorted(out)
 
 
 # Wikidata.
@@ -282,7 +370,17 @@ def main() -> int:
     print(f"querying Wikidata for {len(qids)} items")
     wd = wikidata(qids)
 
+    print("reading Land Transport Guru station pages")
+    ltg_urls = ltg_pages()
+    boxes = {}
+    for s in stations:
+        url = ltg_urls.get(norm(s["name_en"]))
+        if url:
+            boxes[s["name_en"]] = (url, ltg_box(url))
+            time.sleep(LTG_DELAY_S)
+
     out_stations = []
+    disagreements = []
     for s in stations:
         found = s.pop("_pages")
         page = found[0] if found else None
@@ -337,6 +435,23 @@ def main() -> int:
         elif len(wp_kinds) == 1:
             structure, src["structure"] = next(iter(wp_kinds)), "wikipedia"
 
+        # Land Transport Guru's box lists each line's opening and structure,
+        # so one kind there covers every line of an interchange.
+        ltg_url, box = boxes.get(s["name_en"], (None, {}))
+        ltg_opened = ltg_dates(box.get("opened", []))
+        ltg_kinds = set().union(*(structure_kinds(v) for v in box.get("structure", [])))
+        if ltg_opened and not opened:
+            opened, src["opened_date"] = ltg_opened[0], "ltg"
+        elif ltg_opened and opened != ltg_opened[0]:
+            disagreements.append(f"{s['name_en']}: opened {opened} ({src['opened_date']}), LTG {ltg_opened[0]}")
+        if ltg_kinds and structure is None and len(ltg_kinds) == 1:
+            structure, src["structure"] = next(iter(ltg_kinds)), "ltg"
+        elif ltg_kinds and structure and structure not in ltg_kinds:
+            disagreements.append(f"{s['name_en']}: structure {structure} ({src['structure']}), LTG {sorted(ltg_kinds)}")
+        if structure not in STRUCTURES:
+            structure = None
+            src.pop("structure", None)
+
         out_stations.append(
             {
                 **s,
@@ -346,6 +461,7 @@ def main() -> int:
                 "structure": structure,
                 "wikipedia": page["title"] if page else None,
                 "wikidata": page["qid"] if page else None,
+                "ltg": ltg_url,
                 "sources": src,
             }
         )
@@ -374,11 +490,11 @@ def main() -> int:
     n = len(out_stations)
 
     def count(field):
-        wd_n = sum(1 for s in out_stations if s["sources"].get(field) == "wikidata")
-        wp_n = sum(1 for s in out_stations if s["sources"].get(field) == "wikipedia")
-        return f"{wd_n + wp_n:>4} of {n}   ({wd_n} Wikidata, {wp_n} Wikipedia)"
+        by = {k: sum(1 for s in out_stations if s["sources"].get(field) == k) for k in ("wikidata", "wikipedia", "ltg")}
+        return f"{sum(by.values()):>4} of {n}   ({by['wikidata']} Wikidata, {by['wikipedia']} Wikipedia, {by['ltg']} LTG)"
 
-    print(f"\n{n} stations, {sum(1 for s in out_stations if s['wikipedia'])} with a Wikipedia article")
+    print(f"\n{n} stations, {sum(1 for s in out_stations if s['wikipedia'])} with a Wikipedia article, "
+          f"{sum(1 for s in out_stations if s['ltg'])} with a Land Transport Guru page")
     print(f"opening date   {count('opened_date')}")
     print(f"depth          {count('depth_m')}")
     print(f"former names   {count('former_names')}")
@@ -386,9 +502,11 @@ def main() -> int:
     print("\nlines:")
     for line in out_lines:
         print(f"  {line['code']}  {line['opened_date'] or 'MISSING'}  ({line['source']})")
-    missing = [s["name_en"] for s in out_stations if not s["wikipedia"]]
+    missing = [s["name_en"] for s in out_stations if not s["wikipedia"] and not s["ltg"]]
     if missing:
-        print(f"\nno article found: {', '.join(missing)}")
+        print(f"\nno source page found: {', '.join(missing)}")
+    if disagreements:
+        print("\nLand Transport Guru disagrees (the earlier sources are kept):\n  " + "\n  ".join(disagreements))
     print(f"\nwrote {OUT.relative_to(ROOT)}")
     return 0
 

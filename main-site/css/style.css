@@ -379,6 +379,62 @@ body {
 }
 .ok-icon svg { width: 100%; height: 100%; }
 
+/* Settings modal. */
+.modal .hidden { display: none !important; }
+.saved-name {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.modal .name-row { max-width: none; }
+.clear-name { align-self: flex-start; }
+
+.setting-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  font-size: 0.9rem;
+  color: var(--ink);
+  text-align: left;
+}
+.setting-toggle > span:first-child { flex: 1; }
+.switch-state {
+  font-size: 0.8rem;
+  color: var(--muted-strong);
+}
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted-strong);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.setting-toggle[aria-checked="true"] .switch {
+  background: var(--brand-ink);
+  border-color: var(--brand-ink);
+}
+.setting-toggle[aria-checked="true"] .switch::after {
+  background: var(--bg);
+  transform: translateX(16px);
+}
+
 /* Leaderboard modal. */
 .board-body {
   min-height: 120px;
@@ -497,7 +553,7 @@ body {
   }
   .update-notice + .page { padding-top: 10px; }
   .topbar { padding: 8px 8px 8px 12px; }
-  /* Four header buttons leave no room for the name on a phone; the icon
+  /* Five header buttons leave no room for the name on a phone; the icon
      stays, and the heading is still read out. */
   .brand-name {
     position: absolute;
@@ -508,6 +564,8 @@ body {
     white-space: nowrap;
   }
   .topbar-actions { gap: 6px; }
+  /* Five 42px buttons and the icon fit a 320px screen at 38px. */
+  .topbar-actions .icon-btn { width: 38px; height: 38px; }
   .game { padding: 18px 14px; }
   .prompt { font-size: 1.25rem; }
   .options { grid-template-columns: 1fr; }
