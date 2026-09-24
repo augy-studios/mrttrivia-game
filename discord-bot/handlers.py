@@ -138,7 +138,7 @@ class Game:
         elif err.code in GONE:
             db.clear_game(self.conn, *key)
             await self.notice(interaction, "That game is over. Send /play for another.")
-        elif err.status in (400, 429) and err.message:
+        elif err.status in (400, 409, 429) and err.message:
             await self.notice(interaction, err.message)
         else:
             log.warning("api error %s %s: %s", err.status, err.code, err.message)
@@ -179,6 +179,8 @@ class Game:
             which = "Discord name" if prefs["name_is_default"] else "saved name"
             if err.status == 400:
                 return None, f"Your {which} was refused, so this game was not added. Set another in /settings."
+            if err.status == 409 and err.message:
+                return None, err.message
             return None, "This game could not be added automatically. Try the button."
 
     async def answer(self, key: Key, interaction, game, payload: dict) -> None:

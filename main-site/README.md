@@ -25,6 +25,20 @@ survives a reload on the same question, keyed by a random `client_key` in
 local storage. The trophy button opens both leaderboards: best score, and
 total points over every game added under a name.
 
+**Anti-cheat:** the server already scores every answer and times it from
+when the question was served, so a score cannot be sent in. What is left to
+catch is a script playing the API. `mrtfacts_submit` (migration `004`)
+refuses a finished game from the leaderboard, with a `409`, when:
+
+| Code | When |
+|---|---|
+| `too_fast` | 3 or more right answers each came under a second after the question was served, round trip included. Wrong answers do not count, so tapping blindly is not caught. |
+| `played_alongside` | Its answers switch back and forth with another game already submitted under the same name more than 4 times. Leaving a game half done, playing another and coming back is 2. It can still go in under another name. |
+
+The game plays and scores as usual; only the leaderboard refuses it. There is
+no answer time limit and no rate limit, so looking answers up, and farming
+the total board one game at a time, are not caught.
+
 **Settings:** the gear button holds the Telegram bot's `/settings` that mean
 something on a page, kept in this browser's local storage and separate from
 the bots':

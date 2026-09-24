@@ -115,6 +115,8 @@ class Game:
             which = "Telegram name" if prefs["name_is_default"] else "saved name"
             if err.status == 400:
                 return None, f"Your {which} was refused, so this game was not added. Set another in /settings."
+            if err.status == 409 and err.message:
+                return None, err.message
             return None, "This game could not be added automatically. Try the button."
 
     async def answer(self, event, game, payload: dict) -> None:

@@ -205,7 +205,7 @@ async function submitAs(name, auto = false) {
     else if (auto && err.status === 400) msg.textContent = "Your saved name was refused, so this game was not added. Change it in Settings.";
     else if (auto && err.status !== 409 && err.status !== 410) msg.textContent = "This game could not be added automatically. Try the button.";
     else msg.textContent = err.message || "That did not go through. Try again in a moment.";
-    if (err.code === "already_submitted" || err.code === "expired") $("submitForm").classList.add("hidden");
+    if (err.code === "already_submitted" || err.code === "expired" || err.code === "too_fast") $("submitForm").classList.add("hidden");
     else $("submitBtn").disabled = false;
   }
 }

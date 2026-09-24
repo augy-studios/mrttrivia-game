@@ -80,3 +80,7 @@ Following the build order in `03-station-facts.md`:
 - [x] 3. Schema and seed, facts on top of `mrtguessr_stations`
 - [x] 4. Question generation, checked by eye (`scripts/sample-questions.mjs`)
 - [x] 5. The endpoints, the Telegram bot, the PWA, the Discord bot
+
+Anti-cheat on leaderboard submits (`main-site/README.md`) is
+`migrations/004_mrtfacts_anticheat.sql`. It has been tested in a local
+Postgres (PGlite), not yet run on the live project.
