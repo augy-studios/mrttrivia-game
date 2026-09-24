@@ -48,8 +48,8 @@ returns the name's place on both.
 
 Errors are `{ "error": code, "message"? }` with a matching status: `400` bad
 input, `401` bad bot token, `404` no such run or question, `409` game over or
-already submitted, `410` more than an hour old, `429` rate limited, `503` no
-question could be made.
+already submitted, `410` more than an hour old, `503` no question could be
+made.
 
 ## Rules
 
@@ -88,12 +88,11 @@ North-South and East-West Lines are never the deciding pair. There is no
 depth template: depth is known for 22 stations, some of them the Cross Island
 Line's future platforms. `node scripts/sample-questions.mjs` prints a sample.
 
-## Auth and limits
+## Auth
 
 Bots send `Authorization: Bearer <BOT_API_TOKEN>`. A wrong token is a `401`,
-not a fallback to browser rules. Browsers send nothing and are rate limited by
-IP through `mrtfacts_hit`; bots are not, since every Telegram player shares
-the VPS's address. Submissions are 5 per 10 minutes per IP.
+not a fallback to browser rules. Browsers send nothing. No endpoint is rate
+limited.
 
 ## Files
 
@@ -103,7 +102,7 @@ the VPS's address. Submissions are 5 per 10 minutes per IP.
 | `_lib/questions.js` | The question templates. Pure: no I/O. |
 | `_lib/facts.js` | Station and line facts, read from Supabase and kept ten minutes. |
 | `_lib/game.js` | Scoring, run checks, reply shapes. |
-| `_lib/http.js` | Auth, rate limits, input checks, error replies. |
+| `_lib/http.js` | Auth, input checks, error replies. |
 | `_lib/names.js` | Leaderboard name cleaning and the English and Chinese word filter. |
 | `_lib/supabase.js` | Supabase REST with the service role key. |
 

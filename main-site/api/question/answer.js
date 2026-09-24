@@ -5,7 +5,7 @@
 // answered question returns what was recorded, so a retried request after a
 // dropped connection gets the same result rather than an error.
 
-import { clientKey, endpoint, HttpError, rateLimit, uuid } from "../_lib/http.js";
+import { clientKey, endpoint, HttpError, uuid } from "../_lib/http.js";
 import { answerView, loadRun, pointsFor } from "../_lib/game.js";
 import { rest, rpc } from "../_lib/supabase.js";
 
@@ -16,8 +16,7 @@ async function recorded(id, key) {
   return answerView(q, await loadRun(q.run_id, key));
 }
 
-export default endpoint("POST", async ({ req, bot, body }) => {
-  await rateLimit(req, bot, "answer", 60);
+export default endpoint("POST", async ({ bot, body }) => {
   const key = clientKey(body.client_key, bot);
   const id = uuid(body.question_id, "question_id");
 

@@ -4,7 +4,7 @@
 // back, so a reload resumes rather than skipping it. Never carries the answer.
 
 import { randomInt } from "node:crypto";
-import { clientKey, endpoint, HttpError, rateLimit, uuid } from "../_lib/http.js";
+import { clientKey, endpoint, HttpError, uuid } from "../_lib/http.js";
 import { loadFacts } from "../_lib/facts.js";
 import { assertPlayable, loadRun, questionView } from "../_lib/game.js";
 import { generate } from "../_lib/questions.js";
@@ -18,8 +18,7 @@ const REFUSALS = {
   expired: [410, "run_expired", "That game is more than an hour old."],
 };
 
-export default endpoint("POST", async ({ req, bot, body }) => {
-  await rateLimit(req, bot, "question", 60);
+export default endpoint("POST", async ({ bot, body }) => {
   const key = clientKey(body.client_key, bot);
   const runId = uuid(body.run_id, "run_id");
 

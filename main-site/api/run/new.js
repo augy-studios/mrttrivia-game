@@ -2,12 +2,11 @@
 // Starts a game. Questions come one at a time from /api/question/new.
 
 import { randomInt } from "node:crypto";
-import { clientKey, endpoint, rateLimit } from "../_lib/http.js";
+import { clientKey, endpoint } from "../_lib/http.js";
 import { QUESTION_COUNT } from "../_lib/game.js";
 import { rest, rpc } from "../_lib/supabase.js";
 
-export default endpoint("POST", async ({ req, bot, body }) => {
-  await rateLimit(req, bot, "run", 20);
+export default endpoint("POST", async ({ bot, body }) => {
   const key = clientKey(body.client_key, bot);
 
   const [run] = await rest("mrtfacts_runs", {
