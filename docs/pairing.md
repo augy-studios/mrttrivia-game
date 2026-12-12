@@ -43,6 +43,7 @@ connected player has answered or after 20 s.
 | `mrttrivia.hostMode` | local storage, host | `controller` or `party` while hosting; absent when not. A reload resumes hosting in that mode. |
 | `mrttrivia.lastCode` | local storage, guest | The last code joined. |
 | `mrttrivia.seat` | local storage, guest | A random seat id (`[A-Za-z0-9_-]{8,40}`), sent in `metadata.seat`, so a reload keeps the party seat and score. |
+| `mrttrivia.guestName` | local storage, guest | The name typed on the join page; ahead of the leaderboard name next time. |
 | `mrttrivia.relayCode` | session storage, guest | The code that last needed the relay, so a reconnect skips the direct attempt. |
 
 The guest's party name is sent as `metadata.name` and comes from the saved
@@ -79,7 +80,7 @@ field is checked by the receiver; received strings never go into
 {
   type: "state", t, mode: "controller",
   phase: "loading" | "question" | "outcome" | "result" | "notice",
-  q,                 // question id, or null
+  q,                 // the server's question id (a UUID string), or null
   index, total,      // "Question 3 of 10"
   score,             // run score so far
   prompt, options,   // strings; options has 4
@@ -102,12 +103,15 @@ Sent to each guest separately, with their own `you`.
   type: "state", t, mode: "party",
   phase: "lobby" | "question" | "reveal" | "final",
   q, index, total, prompt, options,
-  left,              // ms left on the question clock (phase "question")
+  left,              // ms left on the question clock (phase "question"); 0 while it closes
   answer, fact,      // phase "reveal" and later, else null
   players: [ { name, score, answered, connected, you } ], // by score, highest first
   you: { name, score, rank, chosen, correct, points },
 }
 ```
+
+While the host waits on the server for the next question, phones stay on
+`lobby` or `reveal`.
 
 ## Statuses the guest shows
 

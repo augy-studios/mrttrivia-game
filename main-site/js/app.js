@@ -2,6 +2,7 @@ import { COLOR_THEMES, applyColorTheme, applyMode, getStoredColorTheme, getStore
 import { hydrateIcons, openModal, closeModal, closeTopModal } from "./ui.js";
 import { initUpdateBar } from "./update-bar.js";
 import { initGame } from "./game.js";
+import { initHost } from "./host.js";
 import { initLeaderboard } from "./leaderboard.js";
 import { initSettings } from "./settings.js";
 import { initStations } from "./stations.js";
@@ -95,6 +96,7 @@ function boot() {
   initSettings();
   initStations();
   initGame();
+  initHost();
   initUpdateBar();
 }
 

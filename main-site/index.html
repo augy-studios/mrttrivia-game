@@ -76,6 +76,9 @@
                 <h1 class="brand-name">MRT Trivia</h1>
             </div>
             <div class="topbar-actions">
+                <button id="togetherBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="Play together">
+                    <span data-icon="users"></span>
+                </button>
                 <button id="stationsBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="Stations">
                     <span data-icon="list"></span>
                 </button>
@@ -160,6 +163,41 @@
                     </button>
                 </div>
             </section>
+
+            <!-- Party host screen: the lobby, each question, the standings.
+                 Taken over from the solo game by js/host.js. -->
+            <section id="party" class="panel party hidden" aria-labelledby="partyTitle">
+                <p class="round-meta">
+                    <span id="partyProgress"></span>
+                    <span id="partyTimeLeft"></span>
+                </p>
+                <div id="partyClock" class="bonus-bar party-clock hidden" aria-hidden="true"><span class="party-clock-fill"></span></div>
+                <h3 id="partyTitle" class="prompt" tabindex="-1"></h3>
+                <div id="partyJoin" class="together-join hidden"></div>
+                <div id="partyOptions" class="options hidden" role="group" aria-labelledby="partyTitle"></div>
+                <ul id="partyWho" class="who" aria-label="Players"></ul>
+                <div id="partyOutcome" class="outcome hidden" role="status" aria-live="polite">
+                    <p id="partyFact" class="fact"></p>
+                </div>
+                <ol id="partyStandings" class="standings hidden"></ol>
+                <p id="partyMsg" class="feedback" role="status" aria-live="polite"></p>
+                <div class="round-actions">
+                    <button id="partyStartBtn" class="btn btn-primary pill hidden" type="button">
+                        <span data-icon="send"></span>Start game
+                    </button>
+                    <button id="partyNextBtn" class="btn btn-primary pill hidden" type="button">
+                        <span id="partyNextLabel">Next question</span><span data-icon="send"></span>
+                    </button>
+                    <button id="partyRetryBtn" class="btn btn-primary pill hidden" type="button">
+                        <span data-icon="refresh"></span>Try again
+                    </button>
+                    <button id="partyAgainBtn" class="btn btn-primary pill hidden" type="button">
+                        <span data-icon="refresh"></span>Play again
+                    </button>
+                    <button id="partyExitBtn" class="btn btn-quiet pill" type="button">Stop party</button>
+                </div>
+                <p class="party-note">Party games stay off the leaderboard.</p>
+            </section>
         </main>
 
         <footer class="foot">
@@ -173,6 +211,62 @@
                 Made with <span class="footer-heart" data-icon="heartFilled" aria-label="love" role="img"></span> by Augy
             </p>
         </footer>
+    </div>
+
+    <!-- Play together modal: pick a mode, then the code, link and QR for phones -->
+    <div class="modal-backdrop hidden" id="togetherModal">
+        <div class="modal glass together-modal" role="dialog" aria-modal="true" aria-labelledby="togetherModalTitle">
+            <div class="modal-head">
+                <h2 id="togetherModalTitle">Play together</h2>
+                <button class="icon-btn small" type="button" data-close-modal="togetherModal" aria-label="Close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+
+            <div id="togetherChoose">
+                <p class="mode-note">Join from phones on the same network. Pick how you want to play.</p>
+                <div class="together-modes">
+                    <button class="together-mode" type="button" data-host-mode="controller">
+                        <span class="together-mode-icon" data-icon="phone"></span>
+                        <span class="together-mode-text">
+                            <span class="together-mode-name">Phone as controller</span>
+                            <span class="together-mode-desc">Your phone mirrors the game and taps answer on this screen.</span>
+                        </span>
+                    </button>
+                    <button class="together-mode" type="button" data-host-mode="party">
+                        <span class="together-mode-icon" data-icon="users"></span>
+                        <span class="together-mode-text">
+                            <span class="together-mode-name">Party, up to 8 phones</span>
+                            <span class="together-mode-desc">Everyone answers the same question on their own phone, against the clock.</span>
+                        </span>
+                    </button>
+                </div>
+                <p id="togetherHint" class="mode-note together-error" role="status" aria-live="polite" hidden></p>
+            </div>
+
+            <div id="togetherHosting" class="hidden">
+                <div id="togetherJoin" class="together-join"></div>
+                <p id="togetherStatus" class="together-status" role="status" aria-live="polite"></p>
+                <ul id="togetherPlayers" class="who" aria-label="Phones"></ul>
+                <div class="round-actions">
+                    <button id="togetherStartBtn" class="btn btn-primary pill hidden" type="button">
+                        <span data-icon="send"></span>Start game
+                    </button>
+                    <button id="togetherNewBtn" class="btn btn-quiet pill" type="button">
+                        <span data-icon="refresh"></span>New code
+                    </button>
+                    <button id="togetherStopBtn" class="btn btn-quiet pill" type="button">
+                        <span data-icon="close"></span>Stop
+                    </button>
+                </div>
+            </div>
+
+            <p class="mode-note">
+                Phones find this screen through a pairing service, which sees the IP addresses of both devices.
+                If a phone cannot connect directly, the connection may go through a Cloudflare relay, which
+                carries only encrypted data.
+            </p>
+        </div>
     </div>
 
     <!-- Leaderboard modal -->

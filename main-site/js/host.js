@@ -1,0 +1,818 @@
+// Play together, host side: the modal, the phone controller bridge and the
+// party game. The pairing itself is js/p2p.js; the rules of what travels are
+// in docs/pairing.md. Everything a phone sends is checked here.
+
+import { api } from "./api.js";
+import { gameAction, gameView, onGameChange, resumeGame, suspendGame } from "./game.js";
+import { Host, PROTOCOL_VERSION, generateCode, isValidCode, seatOf } from "./p2p.js";
+import { escapeHtml, hydrateIcons, openModal } from "./ui.js";
+
+const CODE_KEY = "mrttrivia.hostCode";
+const MODE_KEY = "mrttrivia.hostMode";
+const MODES = new Set(["controller", "party"]);
+
+const SNAPSHOT_MS = 50;
+const SILENCE_MS = 6000;
+const MAX_PARTY = 8;
+const TOTAL = 10;
+const QUESTION_MS = 20000;
+const REVEAL_MS = 12000;
+const NAME_MAX = 20;
+const GONE = new Set(["run_not_found", "run_over", "run_expired", "question_not_found"]);
+const ACTIONS = new Set(["answer", "next", "again"]);
+
+const $ = (id) => document.getElementById(id);
+
+const store = {
+  get(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Private mode: the pairing works, a reload just starts a new one.
+    }
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // As above.
+    }
+  },
+};
+
+let host = null;
+let mode = null; // "controller" | "party" while hosting
+let code = null;
+let status = { status: "idle" };
+let retriedTaken = false;
+let startError = "";
+
+/* ---- the party ---- */
+
+// Players by seat id: the guest's stable seat, or its peer id without one. A
+// seat that comes back keeps its score.
+const players = new Map();
+const seatByPeer = new Map();
+
+const game = freshGame();
+
+function freshGame() {
+  return {
+    phase: "lobby", // lobby | question | reveal | final
+    token: 0, // bumped to drop the results of anything still in flight
+    runId: null,
+    index: 0,
+    question: null,
+    shownAt: 0,
+    closing: false,
+    answer: null,
+    fact: null,
+    busy: false,
+    error: "",
+    retry: null,
+    clock: null,
+    advance: null,
+    advanceAt: 0,
+  };
+}
+
+function cleanName(value) {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, "")
+    .trim()
+    .slice(0, NAME_MAX)
+    .trim();
+}
+
+function seatFor(id, metadata) {
+  return seatOf(metadata) ?? id;
+}
+
+function resetRound(player) {
+  player.answered = false;
+  player.chosen = null;
+  player.at = 0;
+  player.correct = null;
+  player.points = null;
+}
+
+function addPlayer(id, metadata) {
+  const seat = seatFor(id, metadata);
+  let player = players.get(seat);
+  const name = cleanName(metadata?.name);
+  if (!player) {
+    player = { seat, name: name || `Player ${players.size + 1}`, score: 0, connected: true, peer: id };
+    resetRound(player);
+    players.set(seat, player);
+  } else {
+    if (name) player.name = name;
+    player.connected = true;
+    player.peer = id;
+  }
+  seatByPeer.set(id, seat);
+}
+
+function playerOf(id) {
+  return players.get(seatByPeer.get(id));
+}
+
+function connectedPlayers() {
+  return [...players.values()].filter((p) => p.connected);
+}
+
+// Highest score first; the same score shares a rank. Join order breaks the tie
+// in the list, since Map order is insertion order and sort is stable.
+function standings() {
+  const list = [...players.values()].sort((a, b) => b.score - a.score);
+  let rank = 0;
+  return list.map((player, i) => {
+    if (i === 0 || player.score !== list[i - 1].score) rank = i + 1;
+    return { player, rank };
+  });
+}
+
+function pointsFor(seconds) {
+  const speed = Math.max(0, Math.min(1, (20 - seconds) / 15));
+  return 100 + Math.round(50 * speed);
+}
+
+function errorText(err) {
+  if (err.code === "offline") return "No connection. Try again once you are back online.";
+  if (err.status === 429) return err.message;
+  if (GONE.has(err.code)) return "That game timed out. Try again for a fresh question.";
+  return "The game server did not answer. Try again in a moment.";
+}
+
+// One step of the game that talks to the server. A failure shows a message and
+// a retry button instead of leaving the screen stuck.
+async function step(fn) {
+  const token = game.token;
+  game.busy = true;
+  game.error = "";
+  game.retry = () => step(fn);
+  renderParty();
+  try {
+    await fn();
+  } catch (err) {
+    if (token !== game.token) return;
+    // A run the server no longer has: the retry starts a new one.
+    if (GONE.has(err.code)) {
+      game.runId = null;
+      // The old question went with the run; ask a new run for another.
+      if (game.phase === "question") game.retry = () => step(fetchQuestion);
+    }
+    game.error = errorText(err);
+  } finally {
+    if (token === game.token) {
+      game.busy = false;
+      renderParty();
+      broadcast();
+    }
+  }
+}
+
+async function fetchQuestion() {
+  const token = game.token;
+  if (!game.runId) {
+    // The host's own run, kept apart from the solo game's stored one.
+    const run = await api.newRun();
+    if (token !== game.token) return;
+    game.runId = run.run_id;
+  }
+  const q = await api.nextQuestion(game.runId);
+  if (token !== game.token) return;
+  // Retrying a question that was already showing keeps its number.
+  game.index = game.phase === "question" ? game.index : game.index + 1;
+  showQuestion(q);
+}
+
+function showQuestion(q) {
+  game.question = q;
+  game.phase = "question";
+  game.closing = false;
+  game.answer = null;
+  game.fact = null;
+  game.shownAt = Date.now();
+  clearTimeout(game.advance);
+  game.advance = null;
+  for (const player of players.values()) resetRound(player);
+  clearTimeout(game.clock);
+  game.clock = setTimeout(closeQuestion, QUESTION_MS);
+  restartClockBar();
+  renderParty();
+  broadcast();
+}
+
+function recordAnswer(player, index) {
+  player.answered = true;
+  player.chosen = index;
+  player.at = Date.now();
+  renderParty();
+  broadcast();
+  if (connectedPlayers().every((p) => p.answered)) closeQuestion();
+}
+
+function closeQuestion() {
+  if (game.phase !== "question" || game.closing) return;
+  game.closing = true;
+  clearTimeout(game.clock);
+  game.clock = null;
+  broadcast();
+  step(settle);
+}
+
+// The server only tells us the right answer and its fact. We hand it the
+// first answer that came in, or option 0 if nobody answered, and ignore the
+// points it works out: a party is not a run on the leaderboard.
+async function settle() {
+  const token = game.token;
+  const answered = [...players.values()].filter((p) => p.answered).sort((a, b) => a.at - b.at);
+  const result = await api.answer(game.question.question_id, answered[0]?.chosen ?? 0);
+  if (token !== game.token) return;
+  game.answer = result.answer_index;
+  game.fact = typeof result.fact === "string" ? result.fact : "";
+  for (const player of players.values()) {
+    const right = player.answered && player.chosen === game.answer;
+    player.correct = player.answered ? right : null;
+    player.points = right ? pointsFor((player.at - game.shownAt) / 1000) : 0;
+    player.score += player.points;
+  }
+  game.phase = "reveal";
+  game.advanceAt = Date.now() + REVEAL_MS;
+  game.advance = setTimeout(advance, REVEAL_MS);
+}
+
+function advance() {
+  if (game.phase !== "reveal" || game.busy) return;
+  clearTimeout(game.advance);
+  game.advance = null;
+  if (game.index >= TOTAL) {
+    game.phase = "final";
+    renderParty();
+    broadcast();
+    return;
+  }
+  step(fetchQuestion);
+}
+
+function beginGame() {
+  if (game.busy || connectedPlayers().length === 0) return;
+  startRound();
+}
+
+function startRound() {
+  resetGame();
+  for (const player of players.values()) {
+    player.score = 0;
+    resetRound(player);
+  }
+  step(fetchQuestion);
+}
+
+// Back to a lobby with nothing in flight.
+function resetGame() {
+  clearTimeout(game.clock);
+  clearTimeout(game.advance);
+  const token = game.token + 1;
+  Object.assign(game, freshGame(), { token });
+  renderParty();
+}
+
+/* ---- what the phones are sent ---- */
+
+function snapshotBase() {
+  const live = game.phase === "question";
+  const q = game.question;
+  const inPlay = game.phase !== "lobby" && q;
+  return {
+    type: "state",
+    t: Date.now(),
+    mode: "party",
+    phase: game.phase,
+    q: inPlay ? q.question_id : null,
+    index: inPlay ? game.index : 0,
+    total: TOTAL,
+    prompt: inPlay ? q.prompt : "",
+    options: inPlay ? q.options : [],
+    left: live ? Math.max(0, game.closing ? 0 : game.shownAt + QUESTION_MS - Date.now()) : 0,
+    answer: game.phase === "reveal" || game.phase === "final" ? game.answer : null,
+    fact: game.phase === "reveal" || game.phase === "final" ? game.fact : null,
+  };
+}
+
+function partyState(base, rows, seat) {
+  const mine = rows.find((row) => row.player.seat === seat);
+  const you = mine?.player;
+  return {
+    ...base,
+    players: rows.map(({ player }) => ({
+      name: player.name,
+      score: player.score,
+      answered: player.answered,
+      connected: player.connected,
+      you: player.seat === seat,
+    })),
+    you: {
+      name: you?.name ?? "",
+      score: you?.score ?? 0,
+      rank: mine?.rank ?? 0,
+      chosen: you?.chosen ?? null,
+      correct: you?.correct ?? null,
+      points: you?.points ?? null,
+    },
+  };
+}
+
+function broadcast(only) {
+  if (!host || host.links.size === 0) return;
+  if (mode === "controller") {
+    host.send({ type: "state", t: Date.now(), mode: "controller", ...gameView() }, only);
+    return;
+  }
+  const base = snapshotBase();
+  const rows = standings();
+  for (const id of host.links.keys()) {
+    if (only && id !== only) continue;
+    host.send(partyState(base, rows, seatByPeer.get(id)), id);
+  }
+}
+
+/* ---- what the phones send ---- */
+
+function onMessage({ message, from }) {
+  if (!host || !host.links.has(from)) return;
+  switch (message.type) {
+    case "hello":
+      if (message.v !== PROTOCOL_VERSION) host.send({ type: "old" }, from);
+      else broadcast(from);
+      break;
+    case "input":
+      onInput(message, from);
+      break;
+    case "bye":
+      onBye(from);
+      break;
+    default:
+      // ping is recorded by p2p.js; anything unknown is ignored.
+      break;
+  }
+}
+
+function validIndex(index, options) {
+  return Number.isInteger(index) && index >= 0 && index < options.length;
+}
+
+function onInput(message, from) {
+  if (typeof message.action !== "string" || !ACTIONS.has(message.action)) return;
+  if (mode === "controller") {
+    const view = gameView();
+    if (message.action === "answer") {
+      if (view.phase !== "question" || message.q !== view.q || !validIndex(message.index, view.options)) return;
+      gameAction("answer", message.index);
+    } else {
+      gameAction(message.action);
+    }
+    return;
+  }
+  if (message.action !== "answer") return;
+  const player = playerOf(from);
+  const q = game.question;
+  if (!player || !q || game.phase !== "question" || game.closing || player.answered) return;
+  if (message.q !== q.question_id || !validIndex(message.index, q.options)) return;
+  recordAnswer(player, message.index);
+}
+
+function onBye(from) {
+  if (mode === "controller") {
+    // One guest: a code they said goodbye to is spent.
+    restartWithFreshCode();
+    return;
+  }
+  const player = playerOf(from);
+  if (player) players.delete(player.seat);
+  seatByPeer.delete(from);
+  render();
+  broadcast();
+  if (game.phase === "question" && !game.closing && connectedPlayers().length && connectedPlayers().every((p) => p.answered)) {
+    closeQuestion();
+  }
+}
+
+function onJoin({ detail: { id, metadata } }) {
+  if (mode === "party") addPlayer(id, metadata);
+  render();
+  broadcast(id);
+}
+
+function onLeave({ detail: { id } }) {
+  if (mode === "party") {
+    const player = playerOf(id);
+    // A seat that came back on a new link is already tied to that one.
+    if (player && player.peer === id) player.connected = false;
+    seatByPeer.delete(id);
+    // The open question may now be waiting on nobody.
+    if (game.phase === "question" && !game.closing && connectedPlayers().length && connectedPlayers().every((p) => p.answered)) {
+      closeQuestion();
+    }
+  }
+  render();
+  broadcast();
+}
+
+function onStatus({ detail }) {
+  if (detail.taken && !retriedTaken) {
+    // Another tab, or the broker not yet letting go of a code: one fresh try.
+    retriedTaken = true;
+    restartWithFreshCode();
+    return;
+  }
+  if (detail.status === "waiting") retriedTaken = false;
+  status = detail;
+  render();
+}
+
+/* ---- hosting ---- */
+
+async function startHosting(chosen) {
+  if (host || !MODES.has(chosen)) return;
+  mode = chosen;
+  startError = "";
+  store.set(MODE_KEY, mode);
+  const stored = store.get(CODE_KEY);
+  code = isValidCode(stored) ? stored : generateCode();
+  store.set(CODE_KEY, code);
+  status = { status: "connecting" };
+
+  if (mode === "party") {
+    players.clear();
+    seatByPeer.clear();
+    resetGame();
+    suspendGame();
+  }
+
+  const mine = new Host({ maxGuests: mode === "controller" ? 1 : MAX_PARTY, silenceMs: SILENCE_MS });
+  host = mine;
+  mine.addEventListener("status", (e) => host === mine && onStatus(e));
+  mine.addEventListener("message", (e) => host === mine && onMessage(e.detail));
+  mine.addEventListener("join", (e) => host === mine && onJoin(e));
+  mine.addEventListener("leave", (e) => host === mine && onLeave(e));
+  render();
+
+  try {
+    await mine.start(code);
+  } catch {
+    if (host !== mine) return;
+    startError = "Could not load pairing. Check your connection.";
+    stopHosting();
+  }
+}
+
+// Stop: the code stops working at once, and the card is the solo game again.
+function stopHosting() {
+  const was = mode;
+  const old = host;
+  host = null;
+  old?.close();
+  mode = null;
+  status = { status: "idle" };
+  retriedTaken = false;
+  store.remove(MODE_KEY);
+  if (was === "party") {
+    resetGame();
+    players.clear();
+    seatByPeer.clear();
+    resumeGame();
+  }
+  syncWakeLock();
+  render();
+}
+
+// New code, and a code spent by a goodbye. Party seats are tied to the old
+// code, so a party starts again from an empty lobby.
+async function restartWithFreshCode() {
+  const was = mode;
+  if (!was) return;
+  const old = host;
+  host = null;
+  old?.close();
+  status = { status: "connecting" };
+  store.remove(CODE_KEY);
+  if (was === "party") {
+    resetGame();
+    players.clear();
+    seatByPeer.clear();
+  }
+  mode = null;
+  await startHosting(was);
+}
+
+/* ---- screen wake lock ---- */
+
+let wakeLock = null;
+
+// The big screen has to stay on while phones are playing. The browser lets go
+// of the lock when the page is hidden, so it is asked for again on return.
+async function syncWakeLock() {
+  const want = Boolean(host) && host.links.size > 0;
+  try {
+    if (!want) {
+      const held = wakeLock;
+      wakeLock = null;
+      await held?.release();
+      return;
+    }
+    if (wakeLock || document.visibilityState !== "visible" || !navigator.wakeLock) return;
+    const lock = await navigator.wakeLock.request("screen");
+    wakeLock = lock;
+    lock.addEventListener("release", () => {
+      if (wakeLock === lock) wakeLock = null;
+    });
+  } catch {
+    // Refused (battery saver, no support): the screen may dim, nothing breaks.
+  }
+}
+
+/* ---- rendering ---- */
+
+function guestCount() {
+  return host ? host.links.size : 0;
+}
+
+function joinLink() {
+  return `${location.origin}/join?id=${code}`;
+}
+
+let qrFor = null;
+let qrSvgText = "";
+
+function fillQr() {
+  for (const el of document.querySelectorAll(".together-qr")) el.innerHTML = qrFor === joinLink() ? qrSvgText : "";
+}
+
+// The encoder is only needed once someone hosts, so it loads then.
+async function loadQr() {
+  const link = joinLink();
+  if (qrFor === link) return;
+  try {
+    const { qrSvg } = await import("./qrcode.js");
+    qrSvgText = qrSvg(link, { label: `QR code to join with code ${code}` });
+    qrFor = link;
+  } catch {
+    qrSvgText = "";
+    qrFor = link;
+  }
+  if (code && joinLink() === link) fillQr();
+}
+
+function renderJoin(el) {
+  const key = `${code}`;
+  if (el.dataset.code !== key) {
+    el.dataset.code = key;
+    el.innerHTML = `
+      <p class="together-code" aria-label="Code ${escapeHtml([...code].join(" "))}">${escapeHtml(code)}</p>
+      <p class="together-link">${escapeHtml(joinLink())}</p>
+      <div class="together-qr"></div>`;
+  }
+  fillQr();
+  loadQr();
+}
+
+function statusText() {
+  if (startError) return startError;
+  switch (status.status) {
+    case "connecting":
+      return "Connecting to the pairing service.";
+    case "waiting":
+      return mode === "party" ? "Waiting for phones. Scan the code or open the link." : "Waiting for a phone. Scan the code or open the link.";
+    case "connected": {
+      const n = guestCount();
+      return mode === "party" ? `${n} ${n === 1 ? "phone" : "phones"} connected.` : "Phone connected.";
+    }
+    case "error":
+      return status.message || "The connection failed.";
+    default:
+      return "";
+  }
+}
+
+function playersHtml() {
+  if (mode === "controller") {
+    return guestCount() > 0
+      ? `<li class="who-item on"><span class="who-name">Phone</span><span class="who-state">Connected</span></li>`
+      : `<li class="who-item"><span class="who-name">Phone</span><span class="who-state">Not connected</span></li>`;
+  }
+  if (players.size === 0) return `<li class="who-item"><span class="who-name">No players yet</span></li>`;
+  return [...players.values()]
+    .map(
+      (p) =>
+        `<li class="who-item${p.connected ? " on" : ""}"><span class="who-name">${escapeHtml(p.name)}</span>` +
+        `<span class="who-state">${p.connected ? "Connected" : "Away"}</span></li>`
+    )
+    .join("");
+}
+
+function canStart() {
+  return mode === "party" && game.phase === "lobby" && !game.busy && connectedPlayers().length > 0;
+}
+
+function renderModal() {
+  const hosting = Boolean(mode);
+  $("togetherChoose").classList.toggle("hidden", hosting);
+  $("togetherHosting").classList.toggle("hidden", !hosting);
+  const hint = $("togetherHint");
+  const text = startError || (!navigator.onLine ? "Pairing needs a connection, and you look offline." : "");
+  hint.textContent = text;
+  hint.hidden = !text || hosting;
+  if (!hosting) return;
+  renderJoin($("togetherJoin"));
+  const line = $("togetherStatus");
+  line.textContent = statusText();
+  line.classList.toggle("error", status.status === "error");
+  $("togetherPlayers").innerHTML = playersHtml();
+  $("togetherStartBtn").classList.toggle("hidden", !(mode === "party" && game.phase === "lobby"));
+  $("togetherStartBtn").disabled = !canStart();
+}
+
+function renderButton() {
+  const btn = $("togetherBtn");
+  const connected = guestCount() > 0;
+  btn.classList.toggle("hosting", Boolean(mode));
+  btn.classList.toggle("active", connected);
+  btn.setAttribute(
+    "aria-label",
+    connected ? "Play together, phones connected" : mode ? "Play together, hosting" : "Play together"
+  );
+}
+
+function restartClockBar() {
+  const fill = $("partyClock").firstElementChild;
+  fill.style.animation = "none";
+  void fill.offsetWidth;
+  fill.style.animation = "";
+}
+
+function show(id, visible) {
+  $(id).classList.toggle("hidden", !visible);
+}
+
+function standingsHtml(withDelta) {
+  return standings()
+    .map(({ player, rank }) => {
+      const delta = withDelta && player.points ? `<span class="standing-delta">+${player.points}</span>` : "";
+      return (
+        `<li class="standing${player.connected ? "" : " away"}"><span class="standing-rank">${rank}</span>` +
+        `<span class="standing-name">${escapeHtml(player.name)}</span>${delta}` +
+        `<span class="standing-score">${player.score}</span></li>`
+      );
+    })
+    .join("");
+}
+
+function optionsHtml() {
+  const reveal = game.phase === "reveal";
+  return game.question.options
+    .map((option, i) => {
+      const right = reveal && i === game.answer;
+      return (
+        `<div class="option static${right ? " right" : ""}"><span class="option-key" aria-hidden="true">${i + 1}</span>` +
+        `<span class="option-text">${escapeHtml(option)}</span>` +
+        `<span class="option-mark" aria-hidden="true"${right ? ' data-icon="check"' : ""}></span></div>`
+      );
+    })
+    .join("");
+}
+
+function whoHtml() {
+  if (game.phase === "lobby") return playersHtml();
+  return [...players.values()]
+    .map(
+      (p) =>
+        `<li class="who-item${p.answered ? " on" : ""}${p.connected ? "" : " away"}"><span class="who-name">${escapeHtml(p.name)}</span>` +
+        `<span class="who-state">${p.answered ? "Answered" : p.connected ? "Thinking" : "Away"}</span></li>`
+    )
+    .join("");
+}
+
+function renderParty() {
+  if (mode !== "party") return;
+  const phase = game.phase;
+  const lobby = phase === "lobby";
+  const live = phase === "question";
+  const reveal = phase === "reveal";
+  const final = phase === "final";
+
+  $("partyProgress").textContent = lobby ? "Party" : final ? "Game over" : `Question ${game.index} of ${TOTAL}`;
+  $("partyTitle").textContent = lobby ? "Waiting for players" : final ? "Final standings" : game.question.prompt;
+  show("partyJoin", lobby);
+  if (lobby) renderJoin($("partyJoin"));
+  show("partyClock", live);
+  show("partyOptions", live || reveal);
+  if (live || reveal) {
+    $("partyOptions").innerHTML = optionsHtml();
+    hydrateIcons($("partyOptions"));
+  }
+  show("partyWho", lobby || live);
+  $("partyWho").innerHTML = lobby || live ? whoHtml() : "";
+  show("partyOutcome", reveal);
+  if (reveal) $("partyFact").textContent = game.fact;
+  show("partyStandings", reveal || final);
+  $("partyStandings").innerHTML = reveal || final ? standingsHtml(reveal) : "";
+
+  const message = $("partyMsg");
+  message.textContent = game.error || (game.busy ? (game.closing ? "Checking the answer." : "Getting the question.") : "");
+  message.classList.toggle("error", Boolean(game.error));
+
+  show("partyStartBtn", lobby);
+  $("partyStartBtn").disabled = !canStart();
+  show("partyNextBtn", reveal);
+  $("partyNextBtn").disabled = game.busy;
+  $("partyNextLabel").textContent = game.index >= TOTAL ? "Final standings" : "Next question";
+  show("partyRetryBtn", Boolean(game.error));
+  show("partyAgainBtn", final);
+  $("partyAgainBtn").disabled = game.busy;
+  $("partyExitBtn").textContent = final ? "Back to solo game" : "Stop party";
+  tickParty();
+}
+
+// The clock text and the countdown to the next question; once a second is
+// plenty, and a hidden tab throttles it harder without harm.
+let lastTick = "";
+function tickParty() {
+  if (mode !== "party") return;
+  let text = "";
+  if (game.phase === "question" && !game.closing) {
+    text = `${Math.max(0, Math.ceil((game.shownAt + QUESTION_MS - Date.now()) / 1000))} s`;
+  } else if (game.phase === "reveal" && !game.busy) {
+    text = `Next in ${Math.max(0, Math.ceil((game.advanceAt - Date.now()) / 1000))} s`;
+  }
+  if (text !== lastTick) {
+    lastTick = text;
+    $("partyTimeLeft").textContent = text;
+  }
+}
+
+function render() {
+  renderButton();
+  renderModal();
+  renderParty();
+  syncWakeLock();
+}
+
+/* ---- boot ---- */
+
+function onBeforeUnload(event) {
+  if (guestCount() === 0) return;
+  // Leaving drops every phone; ask first. Nothing is sent: a reload is not a
+  // goodbye, and the phones reconnect to the same code.
+  event.preventDefault();
+  event.returnValue = "";
+}
+
+export function initHost() {
+  $("togetherBtn").addEventListener("click", () => {
+    render();
+    openModal("togetherModal");
+  });
+  document.querySelectorAll("[data-host-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => startHosting(btn.dataset.hostMode));
+  });
+  $("togetherNewBtn").addEventListener("click", restartWithFreshCode);
+  $("togetherStopBtn").addEventListener("click", stopHosting);
+  $("togetherStartBtn").addEventListener("click", () => {
+    beginGame();
+    document.querySelector("[data-close-modal=togetherModal]").click();
+  });
+  $("partyStartBtn").addEventListener("click", beginGame);
+  $("partyNextBtn").addEventListener("click", advance);
+  $("partyRetryBtn").addEventListener("click", () => game.retry?.());
+  $("partyAgainBtn").addEventListener("click", startRound);
+  $("partyExitBtn").addEventListener("click", stopHosting);
+
+  onGameChange(() => {
+    if (mode === "controller") broadcast();
+  });
+  setInterval(() => {
+    broadcast();
+    tickParty();
+  }, SNAPSHOT_MS);
+
+  window.addEventListener("beforeunload", onBeforeUnload);
+  document.addEventListener("visibilitychange", syncWakeLock);
+  window.addEventListener("online", renderModal);
+  window.addEventListener("offline", renderModal);
+
+  render();
+
+  // A reload carries on hosting, in the same mode and on the same code. A party
+  // comes back to its lobby: the game itself lived in this page.
+  const saved = store.get(MODE_KEY);
+  if (MODES.has(saved)) startHosting(saved);
+}

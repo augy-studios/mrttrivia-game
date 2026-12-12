@@ -7,6 +7,7 @@ functions.
 | Path | What it is |
 |---|---|
 | `index.html` | The game page. Its `<head>` is the template every other page copies. |
+| `join.html` | Play together's guest page, `/join?id=CODE`, the page a QR code opens. |
 | `404.html`, `404.css` | Not-found page. |
 | `sw.js` | Service worker: offline shell, and the update bar's waiting worker. |
 | `manifest.json` | PWA manifest. |
@@ -54,6 +55,19 @@ The bots' "remove old game cards" is left out: there are no old cards here.
 their Chinese names and codes, searchable by name, code or Chinese name. It
 reads the vendored snapshot, never the API, so it works offline. It holds no
 facts the questions ask about.
+
+**Play together:** the people button opens pairing, built to
+`docs/STUN-p2p-spec.md` and `docs/CFTURN-p2p-spec.md` (`docs/pairing.md` has
+the details). Pick **Phone as controller** and a phone mirrors this game and
+answers on it; pick **Party** and up to eight phones answer the same question
+against the clock, with standings on the big screen. Phones join with the
+six character code, the link, or the QR code. Party games are scored on the
+host and stay off the leaderboard. The phones talk to this page directly;
+the PeerJS broker only introduces them, and if a direct connection cannot
+open in 15 seconds the phone asks `/api/turn` for a Cloudflare relay and
+tries once more. The broker sees both devices' IP addresses, and so does
+Cloudflare when the relay is used; it carries only encrypted data. PeerJS
+loads from its CDN when someone opens pairing, and is never cached.
 
 **Offline:** the page, its scripts, the station data and the Jua font are
 precached, so the site loads with no connection and says questions need one,

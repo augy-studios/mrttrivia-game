@@ -7,7 +7,7 @@
 // What happens to each request:
 //
 //   navigation              the shell this worker owns, network if absent
-//   /api/                   not intercepted: questions need the network
+//   /api/                   not intercepted: questions and TURN credentials need the network
 //   same origin assets      cache first
 //   Google Fonts            cache first, in a cache that outlives versions
 //   other cross origin      not intercepted (analytics, ads)
@@ -31,7 +31,7 @@
 // 4. Nothing under /api/ is ever cached. A cached question or leaderboard is
 //    a wrong answer, not a stale one.
 
-const VERSION = "mrttrivia-v5";
+const VERSION = "mrttrivia-v6";
 
 const SHELL = `mrttrivia-shell-${VERSION}`;
 
@@ -50,9 +50,14 @@ const FONT_CSS = "https://fonts.googleapis.com/css2?family=Jua&display=swap";
 // The og:image is absent because only crawlers fetch it.
 const PRECACHE = [
   "/",
+  // The guest page a QR code opens, so it loads on a weak connection and can
+  // say what is wrong. Pairing itself needs the network: PeerJS comes from
+  // its CDN and is never cached here (docs/STUN-p2p-spec.md).
+  "/join",
 
   "/css/theme.css",
   "/css/style.css",
+  "/css/join.css",
 
   "/js/app.js",
   "/js/api.js",
@@ -63,6 +68,10 @@ const PRECACHE = [
   "/js/stations.js",
   "/js/theme.js",
   "/js/icons.js",
+  "/js/host.js",
+  "/js/join.js",
+  "/js/p2p.js",
+  "/js/qrcode.js",
   "/js/ui.js",
   "/js/update-bar.js",
 
@@ -183,7 +192,7 @@ async function navigation(request, url) {
   try {
     return await fetch(request);
   } catch {
-    // Offline and not a page this worker holds: the game is the only page.
+    // Offline and not a page this worker holds: the game.
     return (await shell.match("/")) ?? Response.error();
   }
 }

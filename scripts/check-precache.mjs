@@ -25,8 +25,12 @@ const entries = block[1]
   .map((line) => line.match(/["']([^"']+)["']/)?.[1])
   .filter(Boolean);
 
-// cleanUrls is on, so "/" is index.html on disk.
-const onDisk = (route) => (route === "/" ? "index.html" : route.replace(/^\//, ""));
+// cleanUrls is on, so "/" is index.html on disk and "/join" is join.html.
+const onDisk = (route) => {
+  if (route === "/") return "index.html";
+  const path = route.replace(/^\//, "");
+  return /\.[a-z0-9]+$/i.test(path) ? path : `${path}.html`;
+};
 
 const seen = new Set();
 const missing = [];

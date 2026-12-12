@@ -17,6 +17,19 @@ let question = null;
 // The answer to the question on screen, once given.
 let result = null;
 let busy = false;
+// The index tapped while its answer is in flight, for the controller view.
+let pending = null;
+// The finished game's numbers, while the result panel is up.
+let finished = null;
+let noticeText = "";
+
+// Which panel the card shows. While another screen has the card (a party,
+// see suspendGame), the game still runs underneath but stays out of sight, and
+// `held` remembers the panel to bring back.
+let shown = "notice";
+let held = null;
+let suspended = false;
+const listeners = new Set();
 
 const store = {
   get: (key) => {
@@ -42,8 +55,113 @@ const store = {
   },
 };
 
+const PANELS = ["play", "result", "notice", "party"];
+
 function showPanel(id) {
-  for (const panel of ["play", "result", "notice"]) $(panel).classList.toggle("hidden", panel !== id);
+  if (suspended && id !== "party") {
+    held = id;
+    return changed();
+  }
+  shown = id;
+  for (const panel of PANELS) $(panel).classList.toggle("hidden", panel !== id);
+  changed();
+}
+
+// Whoever mirrors the game (the phone controller) hears about every change.
+function changed() {
+  for (const fn of listeners) {
+    try {
+      fn();
+    } catch {
+      // A broken listener must not stop the game.
+    }
+  }
+}
+
+export function onGameChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function verdictText(r) {
+  return r.correct ? `Right, +${r.points} points.` : `Not quite. The answer is ${question.options[r.answer_index]}.`;
+}
+
+// The controller view in docs/pairing.md, from what the game holds now.
+export function gameView() {
+  const view = {
+    phase: "loading",
+    q: null,
+    index: null,
+    total: null,
+    score: 0,
+    prompt: "",
+    options: [],
+    chosen: null,
+    answer: null,
+    correct: null,
+    points: null,
+    verdict: "",
+    fact: "",
+    finished: false,
+    notice: "",
+    result: null,
+  };
+  const panel = suspended ? held : shown;
+  if (panel === "result" && finished) {
+    view.phase = "result";
+    view.score = finished.run_score;
+    view.result = { score: finished.run_score, correct: finished.run_correct, total: finished.total };
+  } else if (panel === "notice") {
+    view.phase = starting ? "loading" : "notice";
+    view.notice = starting ? "" : noticeText;
+  } else if (panel === "play" && question) {
+    view.phase = result ? "outcome" : "question";
+    view.q = question.question_id;
+    view.index = question.index;
+    view.total = question.total;
+    view.score = result ? result.run_score : question.run_score;
+    view.prompt = question.prompt;
+    view.options = [...question.options];
+    view.chosen = result ? result.chosen_index : pending;
+    if (result) {
+      view.answer = result.answer_index;
+      view.correct = result.correct;
+      view.points = result.points;
+      view.verdict = verdictText(result);
+      view.fact = result.fact;
+      view.finished = Boolean(result.finished);
+    }
+  }
+  return view;
+}
+
+// A phone's tap, as the same call the host's own tap makes. Anything that does
+// not fit what is on screen is dropped.
+export function gameAction(action, index) {
+  if (suspended) return;
+  if (action === "answer") {
+    if (shown === "play" && question && !result && !busy && Number.isInteger(index)) choose(index);
+  } else if (action === "next") {
+    if (shown === "play" && result && !busy) next();
+  } else if (action === "again") {
+    if (shown === "result" && !starting) playAgain();
+  }
+}
+
+// A party takes the card over: the solo game hides and its keys go quiet.
+export function suspendGame() {
+  if (suspended) return;
+  held = shown;
+  suspended = true;
+  showPanel("party");
+}
+
+export function resumeGame() {
+  if (!suspended) return;
+  suspended = false;
+  showPanel(held ?? "notice");
+  held = null;
 }
 
 function say(text, tone = "") {
@@ -107,9 +225,7 @@ function showOutcome(r) {
   $("bonusBar").firstElementChild.classList.add("stopped");
 
   const verdict = $("verdict");
-  verdict.textContent = r.correct
-    ? `Right, +${r.points} points.`
-    : `Not quite. The answer is ${question.options[r.answer_index]}.`;
+  verdict.textContent = verdictText(r);
   verdict.className = `verdict ${r.correct ? "ok" : "miss"}`;
   $("fact").textContent = r.fact;
   $("outcome").classList.remove("hidden");
@@ -134,6 +250,8 @@ function failed(err) {
 async function choose(index) {
   if (busy || result || !question) return;
   busy = true;
+  pending = index;
+  changed();
   const buttons = [...$("options").querySelectorAll(".option")];
   buttons.forEach((b) => {
     b.disabled = true;
@@ -149,6 +267,8 @@ async function choose(index) {
     failed(err);
   } finally {
     busy = false;
+    pending = null;
+    changed();
   }
 }
 
@@ -164,12 +284,14 @@ async function next() {
   } finally {
     busy = false;
     $("nextBtn").disabled = false;
+    changed();
   }
 }
 
 // The end of a game.
 
 function showResult(r) {
+  finished = r;
   store.remove(RUN_STORAGE);
   $("resultScore").textContent = `${r.run_score} points`;
   $("resultCorrect").textContent = `${r.run_correct} of ${r.total} right.`;
@@ -228,6 +350,7 @@ function showNotice(text, iconName, { retry = null, stations = false } = {}) {
   $("noticeIcon").setAttribute("data-icon", iconName);
   hydrateIcons($("notice"));
   $("noticeText").textContent = text;
+  noticeText = text;
   $("noticeBtn").classList.toggle("hidden", !retry);
   if (retry) $("noticeBtnLabel").textContent = retry;
   $("noticeStationsBtn").classList.toggle("hidden", !stations);
@@ -287,6 +410,7 @@ let starting = false;
 async function start() {
   if (starting) return;
   starting = true;
+  changed();
   $("noticeBtn").disabled = true;
   $("playAgainBtn").disabled = true;
   try {
@@ -297,6 +421,7 @@ async function start() {
     starting = false;
     $("noticeBtn").disabled = false;
     $("playAgainBtn").disabled = false;
+    changed();
   }
 }
 
@@ -308,6 +433,7 @@ async function playAgain() {
 // 1 to 4 answer from the keyboard, when nothing else has the keys.
 function onKey(event) {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (suspended) return;
   if (document.querySelector(".modal-backdrop:not(.hidden)")) return;
   if (event.target.closest?.("input, textarea")) return;
   if ($("play").classList.contains("hidden") || result || !question) return;

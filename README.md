@@ -31,6 +31,7 @@ must have run first.
 
 ```
 README.md
+docs/            the Play together pairing specs and how this app uses them
 migrations/      SQL to run in the Supabase SQL editor
 scripts/         the Wikidata fetch, the seed, and pre-deploy checks
 main-site/       the site Vercel deploys, including api/
@@ -40,6 +41,9 @@ discord-bot/     discord.py bot
 
 The `uwuapps-*.md`, `update-bar-spec.md`, `telethon-richmessage-retrofit.md`
 and `03-station-facts.md` files at the root are the specs this is built to.
+Play together, phones joining a game on another screen, is built to
+`docs/STUN-p2p-spec.md` and `docs/CFTURN-p2p-spec.md`; `docs/pairing.md` says
+what this app does with them.
 
 ## First setup
 
@@ -51,10 +55,14 @@ and `03-station-facts.md` files at the root are the specs this is built to.
 3. On the Vercel project, add `BOT_API_TOKEN`: a long random string, for
    example from `openssl rand -hex 32`. `SUPABASE_URL` and
    `SUPABASE_SERVICE_KEY` are already there.
-4. Add the domain `mrttrivia.uwuapps.org` to the Vercel project, and deploy
+4. For Play together's relay fallback, link `CF_TURN_KEY_ID` and
+   `CF_TURN_API_TOKEN` to the Vercel project (team-level shared variables,
+   already set), and add the Firewall rate limit on `/api/turn` described in
+   `main-site/api/README.md`. Without them pairing works STUN only.
+5. Add the domain `mrttrivia.uwuapps.org` to the Vercel project, and deploy
    `main-site`.
-5. Set up the Telegram bot: `telegram-bot/setup.md`.
-6. Set up the Discord bot: `discord-bot/setup.md`.
+6. Set up the Telegram bot: `telegram-bot/setup.md`.
+7. Set up the Discord bot: `discord-bot/setup.md`.
 
 ## Before every deploy
 
@@ -66,6 +74,7 @@ and `03-station-facts.md` files at the root are the specs this is built to.
 node scripts/check-sw.mjs
 node scripts/check-precache.mjs
 node scripts/check-theme.mjs
+node scripts/check-turn.mjs
 ```
 
 ## Build status
