@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Join a game | MRT Trivia</title>
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Join an MRT Trivia game from your phone with a six character code. Play as a controller or in a party.">
+
+    <script>
+        (function () {
+            var k = "mrttrivia";
+            var m = localStorage.getItem(k + ".mode") || "light";
+
+            // Time based mode. Resolved here rather than in theme.js because
+            // theme.js runs after first paint, and an evening reader would
+            // otherwise watch a white page turn dark. Keep the two hours in
+            // step with LIGHT_FROM_HOUR and LIGHT_UNTIL_HOUR in js/theme.js.
+            document.documentElement.setAttribute("data-mode-preference", m);
+            if (m === "time") {
+                var h = new Date().getHours();
+                m = h >= 9 && h < 18 ? "light" : "dark";
+            }
+
+            var c = localStorage.getItem(k + ".colorTheme") || "classic";
+            document.documentElement.setAttribute("data-mode", m);
+            document.documentElement.setAttribute("data-color-theme", c);
+        })();
+    </script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FMCYFTFPEL"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+
+        gtag('config', 'G-FMCYFTFPEL');
+    </script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9715826188316382"
+        crossorigin="anonymous"></script>
+
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="canonical" href="https://mrttrivia.uwuapps.org/join" />
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mrttrivia.uwuapps.org/join" />
+    <meta property="og:title" content="Join a game | MRT Trivia" />
+    <meta property="og:site_name" content="UwU Apps" />
+    <meta property="og:description" content="Join an MRT Trivia game from your phone with a six character code. Play as a controller or in a party." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/join.css">
+    <meta name="theme-color" content="#ccffcc" />
+
+    <!-- Embed Image -->
+    <link rel="apple-touch-icon" href="/MTG-192.png">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:image:src" content="https://mrttrivia.uwuapps.org/MTG-512.png">
+    <meta property="og:image" content="https://mrttrivia.uwuapps.org/MTG-512.png" />
+</head>
+
+<body>
+    <div id="app" class="page">
+        <header class="topbar glass">
+            <a class="brand brand-link" href="/" aria-label="MRT Trivia home">
+                <img class="brand-icon" src="/MTG-192.png" alt="" width="28" height="28">
+                <span class="brand-name">MRT Trivia</span>
+            </a>
+            <div class="topbar-actions">
+                <button id="themeBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="Theme">
+                    <span data-icon="sun"></span>
+                </button>
+            </div>
+        </header>
+
+        <main class="card glass join" aria-labelledby="joinTitle">
+            <h1 id="joinTitle" class="join-title" tabindex="-1">Join a game</h1>
+
+            <!-- One status line for every state; the views below come and go. -->
+            <div class="status-row">
+                <p id="statusLine" class="status-line" role="status" aria-live="polite"></p>
+                <span id="relayBadge" class="chip relay-badge" hidden>via relay</span>
+            </div>
+            <p id="staleNote" class="status-line stale" role="status" aria-live="polite" hidden>Connection looks stale. Waiting for the host.</p>
+
+            <form id="joinForm" class="join-form" autocomplete="off" novalidate>
+                <label for="codeInput" class="join-label">Code on the host screen</label>
+                <input id="codeInput" class="field code-field" type="text" inputmode="text" maxlength="16"
+                    autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                    enterkeyhint="go" placeholder="ABC123" aria-describedby="statusLine">
+                <label for="nameInput" class="join-label">Your name <span class="optional">(optional)</span></label>
+                <input id="nameInput" class="field" type="text" maxlength="20" autocomplete="nickname"
+                    spellcheck="false" enterkeyhint="go" placeholder="Name shown to the others">
+                <button id="joinBtn" class="btn btn-primary pill big" type="submit">
+                    <span data-icon="send"></span>Join
+                </button>
+            </form>
+
+            <div id="waitActions" class="round-actions" hidden>
+                <button id="cancelBtn" class="btn btn-quiet pill" type="button">Cancel</button>
+            </div>
+
+            <div id="problemActions" class="round-actions" hidden>
+                <button id="reconnectBtn" class="btn btn-primary pill big" type="button" hidden>
+                    <span data-icon="refresh"></span>Reconnect
+                </button>
+                <button id="reloadBtn" class="btn btn-primary pill big" type="button" hidden>
+                    <span data-icon="refresh"></span>Reload
+                </button>
+                <button id="backBtn" class="btn btn-quiet pill" type="button">Back to the code</button>
+            </div>
+
+            <section id="live" class="live" hidden aria-live="off">
+                <div id="screen" class="screen"></div>
+                <p class="mode-note party-note" id="partyNote" hidden>Party games stay off the leaderboard.</p>
+                <button id="leaveBtn" class="btn btn-quiet pill" type="button">Leave game</button>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <p class="credits">The host shows a six character code and a QR code on the big screen.</p>
+        </footer>
+    </div>
+
+    <!-- Theme picker modal -->
+    <div class="modal-backdrop hidden" id="themeModal">
+        <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+            <div class="modal-head">
+                <h2 id="themeModalTitle">Theme</h2>
+                <button class="icon-btn small" type="button" data-close-modal="themeModal" aria-label="Close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+            <p class="modal-section-label">Mode</p>
+            <div class="mode-toggle" id="modeToggle">
+                <button class="mode-btn" type="button" data-mode="light" aria-pressed="false"><span data-icon="sun"></span>Light</button>
+                <button class="mode-btn" type="button" data-mode="dark" aria-pressed="false"><span data-icon="moon"></span>Dark</button>
+                <button class="mode-btn mode-btn-wide" type="button" data-mode="time" aria-pressed="false"><span data-icon="clock"></span>Time-based</button>
+            </div>
+            <p class="mode-note" id="modeNote" hidden></p>
+            <p class="modal-section-label">Brand colour</p>
+            <div class="swatch-grid" id="swatchGrid"></div>
+        </div>
+    </div>
+
+    <noscript><p class="mode-note">Joining a game needs JavaScript.</p></noscript>
+    <script type="module" src="/js/join.js"></script>
+</body>
+
+</html>
