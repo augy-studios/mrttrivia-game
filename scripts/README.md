@@ -11,6 +11,7 @@ dependencies; the Node scripts need Node 18 or later and no dependencies.
 | `check-sw.mjs` | Fails if `skipWaiting()` or `clients.claim()` appear outside the service worker's message handler, or other update bar rules break. |
 | `check-precache.mjs` | Fails if a `PRECACHE` entry is missing on disk, or a module or data file is not precached. |
 | `check-theme.mjs` | Fails if a page's pre-paint script drifts from the hours or key in `js/theme.js`. |
+| `check-turn.mjs` | Fails if a `turn:` URL or a Cloudflare TURN variable shows up in anything the site serves (everything but `api/`). |
 
 `facts.json` is committed: it is the one-time fetch the seed reads, so
 seeding never needs Wikidata again. Nothing queries Wikidata at runtime.
