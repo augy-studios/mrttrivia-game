@@ -10,6 +10,7 @@ import { COLOR_THEMES, applyColorTheme, applyMode, getStoredColorTheme, getStore
 import { hydrateIcons, openModal, closeModal, closeTopModal, escapeHtml } from "./ui.js";
 import { initUpdateBar } from "./update-bar.js";
 import { getSettings } from "./settings.js";
+import { api } from "./api.js";
 import { freshMatch } from "./match-store.js";
 import { chatLink, chatReceive, chatReset, chatSlow, initChat } from "./chat.js";
 
@@ -378,6 +379,7 @@ function onKicked() {
 }
 
 function leave() {
+  rk = freshRank();
   chatReset();
   forgetMatch();
   online = null;
@@ -484,6 +486,144 @@ function releaseWakeLock() {
   }
 }
 
+/* ---- ranked online matches ----
+   The host serves each question from its own run; this device asks the server
+   for the same question in a run of its own, answers it there when the player
+   taps, and records a miss when the host reveals an unanswered one. The score
+   that can go on the leaderboard is this run's, never anything the host says. */
+
+const RACE_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function freshRank() {
+  return { race: null, runId: null, joining: null, failed: false, cur: null, submit: { state: "idle", text: "" } };
+}
+let rk = freshRank();
+
+function rankFailed(r) {
+  r.failed = true;
+  if (r === rk) rerender();
+}
+
+// Called with every valid party snapshot.
+function trackRanked(s) {
+  if (s.race !== rk.race) {
+    rk = freshRank();
+    rk.race = s.race;
+    if (s.race) rk.joining = joinRanked(rk);
+  }
+  const r = rk;
+  if (!r.race || r.failed) return;
+  const inPlay = s.phase === "question" || s.phase === "reveal" || s.phase === "final";
+  if (inPlay && s.q != null && r.cur?.q !== s.q) startRankedQuestion(r, s.q, s.index);
+  if ((s.phase === "reveal" || s.phase === "final") && r.cur?.q === s.q) settleRanked(r);
+}
+
+async function joinRanked(r) {
+  try {
+    const run = await api.joinMatchRun(r.race);
+    r.runId = run.run_id;
+  } catch {
+    // Full, too late, or the leaderboard not set up: played unranked.
+    rankFailed(r);
+  }
+}
+
+// This run's copy of the host's question number `index`. Questions this run
+// was left holding from before a reload are given up as misses.
+function startRankedQuestion(r, q, index) {
+  const cur = { q, id: null, answered: false, answering: null, settled: false, done: null, ready: null };
+  r.cur = cur;
+  cur.ready = (async () => {
+    await r.joining;
+    if (r.failed || !r.runId) return null;
+    for (let tries = 0; tries < 8 && !r.failed; tries++) {
+      try {
+        const view = await api.nextQuestion(r.runId, r.race);
+        if (view.index < index) {
+          await api.skip(view.question_id);
+          continue;
+        }
+        if (view.index > index) break;
+        cur.id = view.question_id;
+        return cur.id;
+      } catch (err) {
+        if (err.code === "not_ready" || err.code === "offline" || err.status >= 500) await sleep(700);
+        else break;
+      }
+    }
+    rankFailed(r);
+    return null;
+  })();
+}
+
+function rankedTap(index) {
+  const r = rk;
+  const cur = r.cur;
+  if (!r.race || r.failed || !cur || cur.q !== snapshot?.q) return;
+  cur.answering = (async () => {
+    const id = await cur.ready;
+    if (!id) return;
+    await api.answer(id, index);
+    cur.answered = true;
+  })().catch(() => {
+    // Recorded as a miss at the reveal.
+  });
+}
+
+function settleRanked(r) {
+  const cur = r.cur;
+  if (cur.settled) return;
+  cur.settled = true;
+  cur.done = (async () => {
+    const id = await cur.ready;
+    await cur.answering;
+    if (!id || cur.answered) return;
+    for (let tries = 0; tries < 4; tries++) {
+      try {
+        await api.skip(id);
+        return;
+      } catch (err) {
+        if (err.status && err.status < 500) return;
+        await sleep(1000);
+      }
+    }
+  })();
+}
+
+async function submitRanked() {
+  const r = rk;
+  const s = r.submit;
+  if (!r.race || r.failed || !r.runId || s.state === "busy" || s.state === "done") return;
+  const name = (snapshot?.you.name || myName || "").trim();
+  if (!name) return;
+  s.state = "busy";
+  s.text = "";
+  rerender();
+  await r.cur?.done;
+  try {
+    const res = await api.submit(r.runId, name);
+    s.state = "done";
+    s.text = `Added as ${res.name}. Best score ${res.best_score}, ranked ${res.rank}. Total ${res.total}, ranked ${res.total_rank}.`;
+  } catch (err) {
+    s.state = err.status === 409 || err.status === 410 ? "done" : "idle";
+    s.text = err.code === "offline" ? "No connection. Try again once you are back online." : err.message || "That did not go through. Try again in a moment.";
+  }
+  rerender();
+}
+
+function rankedHtml(s) {
+  if (!s.race) return "";
+  if (rk.failed) return `<p class="quiet">Unranked: your game could not be recorded for the leaderboard.</p>`;
+  if (!rk.runId) return "";
+  const sub = rk.submit;
+  return `${
+    sub.state === "done"
+      ? ""
+      : `<button class="btn btn-primary pill big" type="button" data-act="submit"${sub.state === "busy" ? " disabled" : ""}><span>Add my score to the leaderboard</span></button>`
+  }${sub.text ? `<p class="feedback" role="status">${escapeHtml(sub.text)}</p>` : ""}`;
+}
+
 /* ---- validating snapshots ---- */
 
 const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
@@ -555,6 +695,7 @@ function cleanParty(m) {
   const options = cleanOptions(m.options) ?? [];
   return {
     mode: "party",
+    race: typeof m.race === "string" && RACE_RE.test(m.race) ? m.race : null,
     phase: m.phase,
     q: qid(m.q),
     index: int(m.index, 0, 1000),
@@ -594,10 +735,13 @@ function applySnapshot(m) {
   if (pending && (pending.q !== s.q || s.chosen != null || s.you?.chosen != null)) clearPending();
 
   // Chat is for parties and online matches, not the single phone controller.
-  if (s.mode === "party") chatLink(true);
+  if (s.mode === "party") {
+    chatLink(true);
+    trackRanked(s);
+  }
   const prev = snapshot;
   snapshot = s;
-  const key = JSON.stringify({ s: { ...s, left: 0 }, p: pending && pending.index });
+  const key = JSON.stringify({ s: { ...s, left: 0 }, p: pending && pending.index, r: [rk.failed, rk.runId, rk.submit] });
   if (key === renderedKey) return;
   renderedKey = key;
   render(s, prev);
@@ -640,6 +784,13 @@ function render(s, prev) {
   const screen = $("screen");
   const newQuestion = !prev || prev.mode !== s.mode || prev.phase !== s.phase || prev.q !== s.q;
   $("partyNote").hidden = s.mode !== "party" || !(s.phase === "lobby" || s.phase === "final");
+  $("partyNote").textContent = online
+    ? "Online matches are ranked: your own game can go on the leaderboard."
+    : "Party games stay off the leaderboard.";
+  if (online && s.mode === "party") {
+    $("onlineTag").textContent =
+      s.phase === "lobby" ? "Online match" : s.race && !rk.failed ? "Online match · Ranked" : "Online match · Unranked";
+  }
   clockLoop = 0;
 
   screen.innerHTML = s.mode === "controller" ? controllerHtml(s) : partyHtml(s);
@@ -745,6 +896,7 @@ function partyHtml(s) {
       return `
         <h2 class="result-title" tabindex="-1" data-focus>Final standings</h2>
         ${playersHtml(s, true)}
+        ${rankedHtml(s)}
         <p class="quiet">Waiting for the host to start another game</p>`;
   }
 }
@@ -797,6 +949,7 @@ function onScreenClick(e) {
     if (s.phase !== "question" || !Number.isInteger(index) || s.q == null || pending) return;
     pending = { q: s.q, index };
     g.send({ type: "input", action: "answer", index, q: s.q });
+    if (s.mode === "party") rankedTap(index);
     clearTimeout(pendingTimer);
     // If no snapshot confirms it, let the player tap again.
     pendingTimer = setTimeout(() => {
@@ -814,6 +967,10 @@ function onScreenClick(e) {
   }
 
   const act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "submit") {
+    submitRanked();
+    return;
+  }
   if (act === "next" || act === "again") {
     g.send({ type: "input", action: act });
   }

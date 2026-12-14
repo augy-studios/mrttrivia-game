@@ -107,11 +107,23 @@ as fallback). Controller mode is for your own phone and has no matchmaking.
   a database without the function yet.
 - The longest waiting player hosts, and their options apply; the others see
   them on the "Match found" screen. The host starts when everyone is in, or
-  after 30 seconds with at least two. Online matches are parties, so they stay
+  after 30 seconds with at least two.
+- Online matches are ranked. The host opens a ranked run (`race: true`), and
+  every phone takes a run of its own in it (`race_id`; up to 8 players in all,
+  10 minutes to join, a seat lost in a tie is given back). A phone's questions
+  are copies of the host's, in the host's order, so everyone answers the same
+  ten; each player's own tap is answered on the server from its own device (its
+  own clock and `client_key`), a question left unanswered is recorded as a miss
+  when the host reveals it, and each player adds its own finished run to the
+  leaderboard through the usual submit and its anti-cheat. The standings on
+  the host screen are the host's own display and can differ a little from the
+  server scores. If the ranked run cannot be opened (migration 007 not applied)
+  the match is played unranked and labelled "Unranked". Manual parties stay
   off the leaderboard.
 - Migrations: `005_uwugames_matchmaking.sql` (shared queue, already applied to
   the live database) and `006_mrtfacts_match_skill.sql` (this game's skill;
-  run it after 005).
+  run it after 005) and `007_mrtfacts_match_ranked.sql` (ranked matches; run
+  it before deploying this version).
 - Manual step: add a Vercel Firewall rule for `/api/match`, keyed by IP, 120
   requests per 60 seconds, action Deny.
 

@@ -10,6 +10,7 @@ dependencies; the Node scripts need Node 18 or later and no dependencies.
 | `sample-questions.mjs [count] [template]` | Prints generated questions from `facts.json` with the API's own generator, for checking by eye. |
 | `test-chat.mjs` | Chat filter, rate limit, the host relay decisions and kicking a guest, with no DOM or network. |
 | `test-match-store.mjs` | The remembered online match: 15 minute freshness, role, malformed input. |
+| `test-match-ranked.mjs` | Ranked online matches: join rules, the run, question and answer API over an in-memory stand in for Supabase (guests copy the host's questions, own runs, misses, seat cap, ten minute window). |
 | `check-sw.mjs` | Fails if `skipWaiting()` or `clients.claim()` appear outside the service worker's message handler, or other update bar rules break. |
 | `check-precache.mjs` | Fails if a `PRECACHE` entry is missing on disk, or a module or data file is not precached. |
 | `check-theme.mjs` | Fails if a page's pre-paint script drifts from the hours or key in `js/theme.js`. |

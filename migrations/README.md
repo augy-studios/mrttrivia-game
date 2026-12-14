@@ -18,6 +18,7 @@ the facts, is a new file with the next number.
 | `004_mrtfacts_anticheat.sql` | Submit refuses runs that answer too fast or are played alongside another game under the same name. |
 | `005_uwugames_matchmaking.sql` | The online match queue shared by every uwugames app, and its poll, cancel and view functions. Already applied to the live project; safe to run again. |
 | `006_mrtfacts_match_skill.sql` | `mrtfacts_match_skill`: a player's percentile from their own leaderboard games, used to pair similar players. Run after 005. |
+| `007_mrtfacts_match_ranked.sql` | `race_id` on `mrtfacts_runs` for ranked online matches, and record answer scoring an answer more than 22 s after the question as a miss in a match run. Run before deploying the site that opens ranked matches. |
 
 `002` and `python scripts/seed_supabase.py` load the same rows; use either.
 After a refetch, `python scripts/seed_supabase.py --sql` writes the facts as

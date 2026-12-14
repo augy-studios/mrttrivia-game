@@ -16,9 +16,9 @@ A run and its questions are only visible to the key that started it.
 
 | Endpoint | Body | Returns |
 |---|---|---|
-| `POST /api/run/new` | `client_key` | `run_id, question_count` |
-| `POST /api/question/new` | `run_id, client_key` | `question_id, prompt, options, index, total, run_score, run_correct` |
-| `POST /api/question/answer` | `question_id, client_key, index` | `correct, answer_index, chosen_index, points, run_score, run_correct, index, total, finished, fact` |
+| `POST /api/run/new` | `client_key`; ranked online matches add `race: true` (host) or `race_id` (guest) | `run_id, question_count`, plus `race_id` in a match |
+| `POST /api/question/new` | `run_id, client_key`; a guest in a match adds `race_id` and gets the host's next question (`409 not_ready` until the host has served it) | `question_id, prompt, options, index, total, run_score, run_correct` |
+| `POST /api/question/answer` | `question_id, client_key, index` (or `skip: true` for a miss) | `correct, answer_index, chosen_index, points, run_score, run_correct, index, total, finished, fact` |
 | `POST /api/leaderboard/submit` | `run_id, name` | `name, rank, best_score, total, games, total_rank` |
 | `POST /api/leaderboard/name` | `name` | `name`, cleaned, or a `400` saying why not |
 | `GET /api/leaderboard` | `?board=best` (default) or `?board=total` | `board, entries`, cached 30 s |

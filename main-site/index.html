@@ -197,7 +197,11 @@
                     </button>
                     <button id="partyExitBtn" class="btn btn-quiet pill" type="button">Stop party</button>
                 </div>
-                <p class="party-note">Party games stay off the leaderboard.</p>
+                <div id="partySubmit" class="hidden">
+                    <button id="partySubmitBtn" class="btn btn-primary pill" type="button">Add my score to the leaderboard</button>
+                    <p id="partySubmitMsg" class="feedback" role="status" aria-live="polite"></p>
+                </div>
+                <p id="partyNote" class="party-note">Party games stay off the leaderboard.</p>
             </section>
         </main>
 

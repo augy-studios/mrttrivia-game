@@ -141,6 +141,8 @@ function freshGame() {
     phase: "lobby", // lobby | question | reveal | final
     token: 0, // bumped to drop the results of anything still in flight
     runId: null,
+    raceId: null, // the ranked match this round is, or null: unranked
+    submit: { state: "idle", text: "" }, // this device's own score going on the board
     index: 0,
     question: null,
     shownAt: 0,
@@ -297,8 +299,23 @@ async function step(fn) {
 async function fetchQuestion() {
   const token = game.token;
   if (!game.runId) {
-    // The host's own run, kept apart from the solo game's stored one.
-    const run = await api.newRun();
+    // The host's own run, kept apart from the solo game's stored one. An online
+    // match opens a ranked one; if that fails for any reason but being offline
+    // (the migration is not applied yet), the match is played unranked.
+    let run;
+    if (online) {
+      try {
+        run = await api.newMatchRun();
+      } catch (err) {
+        if (err.code === "offline") throw err;
+        run = null;
+      }
+      if (token !== game.token) return;
+      game.raceId = run?.race_id ?? null;
+      if (!run) run = await api.newRun();
+    } else {
+      run = await api.newRun();
+    }
     if (token !== game.token) return;
     game.runId = run.run_id;
   }
@@ -327,6 +344,13 @@ function showQuestion(q) {
 }
 
 function recordAnswer(player, index) {
+  // The host's own tap on a ranked round is answered on the server at once, so
+  // its own run's clock is the real one. settle() reads it back.
+  if (game.raceId && player.seat === LOCAL_SEAT && game.question) {
+    api.answer(game.question.question_id, index).catch(() => {
+      // settle() asks again, and the answer is recorded then.
+    });
+  }
   player.answered = true;
   player.chosen = index;
   player.at = Date.now();
@@ -350,7 +374,17 @@ function closeQuestion() {
 async function settle() {
   const token = game.token;
   const answered = [...players.values()].filter((p) => p.answered).sort((a, b) => a.at - b.at);
-  const result = await api.answer(game.question.question_id, answered[0]?.chosen ?? 0);
+  let result;
+  if (game.raceId) {
+    // The host's own run: what it tapped (recorded already, so this reads it
+    // back) or a miss. Its server points are not the party standings; each
+    // player's leaderboard score is its own run's.
+    const mine = localPlayer();
+    const qid = game.question.question_id;
+    result = mine?.answered ? await api.answer(qid, mine.chosen) : await api.skip(qid);
+  } else {
+    result = await api.answer(game.question.question_id, answered[0]?.chosen ?? 0);
+  }
   if (token !== game.token) return;
   game.answer = result.answer_index;
   game.fact = typeof result.fact === "string" ? result.fact : "";
@@ -365,6 +399,36 @@ async function settle() {
   game.advance = setTimeout(advance, REVEAL_MS);
 }
 
+// The host's own run goes on the leaderboard under its saved name, like a solo
+// game. The others add theirs from their own phones.
+async function submitOwn(auto = false) {
+  const name = getSettings().name;
+  const s = game.submit;
+  if (!game.raceId || !game.runId || s.state === "busy" || s.state === "done") return;
+  if (!name) {
+    s.text = "Save a leaderboard name in Settings first.";
+    renderParty();
+    return;
+  }
+  const token = game.token;
+  s.state = "busy";
+  s.text = auto ? `Adding as ${name}.` : "";
+  renderParty();
+  try {
+    const r = await api.submit(game.runId, name);
+    if (token !== game.token) return;
+    s.state = "done";
+    s.text = `Added as ${r.name}. Best score ${r.best_score}, ranked ${r.rank}. Total ${r.total}, ranked ${r.total_rank}.`;
+  } catch (err) {
+    if (token !== game.token) return;
+    const final = err.status === 409 || err.status === 410;
+    s.state = final ? "done" : "idle";
+    s.text =
+      err.code === "offline" ? "No connection. Try again once you are back online." : err.message || "That did not go through. Try again in a moment.";
+  }
+  renderParty();
+}
+
 function advance() {
   if (game.phase !== "reveal" || game.busy) return;
   clearTimeout(game.advance);
@@ -373,6 +437,7 @@ function advance() {
     game.phase = "final";
     renderParty();
     broadcast();
+    if (game.raceId && localPlayer() && getSettings().auto_submit && getSettings().name) submitOwn(true);
     return;
   }
   step(fetchQuestion);
@@ -411,6 +476,7 @@ function snapshotBase() {
     type: "state",
     t: Date.now(),
     mode: "party",
+    race: game.raceId,
     phase: game.phase,
     q: inPlay ? q.question_id : null,
     index: inPlay ? game.index : 0,
@@ -1099,8 +1165,9 @@ function renderParty() {
   const reveal = phase === "reveal";
   const final = phase === "final";
 
-  const tag = online ? "Online match" : "Party";
-  $("partyProgress").textContent = lobby ? tag : final ? "Game over" : `${online ? "Online match · " : ""}Question ${game.index} of ${TOTAL}`;
+  const rank = online && lobby ? "" : game.raceId ? " · Ranked" : " · Unranked";
+  const tag = online ? `Online match${rank}` : "Party";
+  $("partyProgress").textContent = lobby ? tag : final ? "Game over" : `${online ? `Online match${rank} · ` : ""}Question ${game.index} of ${TOTAL}`;
   $("partyTitle").textContent = lobby ? "Waiting for players" : final ? "Final standings" : game.question.prompt;
   show("partyReopen", lobby && Boolean(reopened));
   if (reopened) $("partyReopen").textContent = reopenedText();
@@ -1123,6 +1190,20 @@ function renderParty() {
   message.textContent = game.error || (game.busy ? (game.closing ? "Checking the answer." : "Getting the question.") : "");
   message.classList.toggle("error", Boolean(game.error));
 
+  const ownBoard = final && Boolean(game.raceId) && Boolean(localPlayer());
+  show("partySubmit", ownBoard);
+  if (ownBoard) {
+    const s = game.submit;
+    $("partySubmitBtn").disabled = s.state === "busy" || s.state === "done";
+    $("partySubmitBtn").classList.toggle("hidden", s.state === "done");
+    $("partySubmitMsg").textContent = s.text;
+  }
+  $("partyNote").textContent =
+    online && (game.raceId || lobby)
+      ? "Ranked: every player's own game can go on the leaderboard. Your standings here are for the match."
+      : online && !lobby
+        ? "Unranked this time: the leaderboard could not be reached for this match."
+        : "Party games stay off the leaderboard.";
   show("partyStartBtn", lobby);
   $("partyStartBtn").disabled = !canStart();
   show("partyNextBtn", reveal);
@@ -1221,6 +1302,7 @@ export function initHost() {
     document.querySelector("[data-close-modal=togetherModal]").click();
   });
   $("partyStartBtn").addEventListener("click", beginGame);
+  $("partySubmitBtn").addEventListener("click", () => submitOwn());
   $("partyNextBtn").addEventListener("click", advance);
   $("partyRetryBtn").addEventListener("click", () => game.retry?.());
   $("partyAgainBtn").addEventListener("click", startRound);

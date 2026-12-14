@@ -60,9 +60,16 @@ async function call(method, path, body) {
 
 export const api = {
   newRun: () => call("POST", "/api/run/new", { client_key: clientKey() }),
-  nextQuestion: (runId) => call("POST", "/api/question/new", { run_id: runId, client_key: clientKey() }),
+  // Ranked online matches: the host opens one (the reply has race_id), a guest
+  // takes its own run in it, and asks for the host's questions by race id.
+  newMatchRun: () => call("POST", "/api/run/new", { client_key: clientKey(), race: true }),
+  joinMatchRun: (raceId) => call("POST", "/api/run/new", { client_key: clientKey(), race_id: raceId }),
+  nextQuestion: (runId, raceId) =>
+    call("POST", "/api/question/new", { run_id: runId, client_key: clientKey(), ...(raceId ? { race_id: raceId } : {}) }),
   answer: (questionId, index) =>
     call("POST", "/api/question/answer", { question_id: questionId, index, client_key: clientKey() }),
+  // A miss: the clock ran out. Same reply as an answer.
+  skip: (questionId) => call("POST", "/api/question/answer", { question_id: questionId, skip: true, client_key: clientKey() }),
   checkName: (name) => call("POST", "/api/leaderboard/name", { name }),
   submit: (runId, name) => call("POST", "/api/leaderboard/submit", { run_id: runId, name }),
   leaderboard: (board) => call("GET", `/api/leaderboard?board=${encodeURIComponent(board)}`),
