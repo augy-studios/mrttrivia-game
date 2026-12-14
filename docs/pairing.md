@@ -12,7 +12,7 @@ picks one:
 | Mode | Seats | What the phone does |
 | --- | --- | --- |
 | **Phone as controller** | 1 | Mirrors the host's normal game: the question, the four answers, the fact. A tap on the phone answers on the host. The host's own game, run and leaderboard submit are unchanged. |
-| **Party** | up to 8 | Everyone answers the same question on their own phone, against the clock. The host screen shows the question, who has answered, then the answer, the fact and the standings. |
+| **Party** | up to 8 players | Everyone answers the same question on their own phone, against the clock. The host plays too by default (lobby toggle "You: Play / Just show the screen"), using one of the 8 seats, so 7 phones; "Just show the screen" allows 8 phones. Online matches always have the host playing. The host screen shows the question, who has answered, then the answer, the fact and the standings. |
 
 **Party games stay off the leaderboard.** The server scores one run per
 `client_key`, and a party is several players on one host. The host plays one

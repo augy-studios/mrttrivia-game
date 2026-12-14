@@ -236,8 +236,8 @@
                     <button class="together-mode" type="button" data-host-mode="party">
                         <span class="together-mode-icon" data-icon="users"></span>
                         <span class="together-mode-text">
-                            <span class="together-mode-name">Party, up to 8 phones</span>
-                            <span class="together-mode-desc">Everyone answers the same question on their own phone, against the clock.</span>
+                            <span class="together-mode-name">Party, up to 8 players</span>
+                            <span class="together-mode-desc">Everyone answers the same question on their own phone, against the clock. You can play too.</span>
                         </span>
                     </button>
                     <button class="together-mode" type="button" id="findMatchBtn">
@@ -292,6 +292,13 @@
                 <p id="togetherOnline" class="together-status hidden"></p>
                 <div id="togetherJoin" class="together-join"></div>
                 <p id="togetherStatus" class="together-status" role="status" aria-live="polite"></p>
+                <div id="togetherRole" class="hidden">
+                    <p class="modal-section-label">You</p>
+                    <div class="mode-toggle">
+                        <button class="mode-btn active" type="button" data-role="play" aria-pressed="true">Play</button>
+                        <button class="mode-btn" type="button" data-role="watch" aria-pressed="false">Just show the screen</button>
+                    </div>
+                </div>
                 <ul id="togetherPlayers" class="who" aria-label="Phones"></ul>
                 <div class="round-actions">
                     <button id="togetherStartBtn" class="btn btn-primary pill hidden" type="button">

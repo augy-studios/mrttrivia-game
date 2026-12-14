@@ -11,6 +11,7 @@ import { escapeHtml, hydrateIcons, openModal } from "./ui.js";
 
 const CODE_KEY = "mrttrivia.hostCode";
 const MODE_KEY = "mrttrivia.hostMode";
+const PLAY_KEY = "mrttrivia.hostPlays"; // "0" when the host only shows the screen
 const MODES = new Set(["controller", "party"]);
 
 const SNAPSHOT_MS = 50;
@@ -64,6 +65,10 @@ let code = null;
 let status = { status: "idle" };
 let retriedTaken = false;
 let startError = "";
+// Does the host answer too, on this screen? Always in an online match. In a
+// manual party it is the lobby toggle, and the host then takes one of the
+// MAX_PARTY seats, so at most MAX_PARTY - 1 phones.
+let hostPlays = true;
 
 // An online match this screen hosts: { size, names, settings, started, timer }.
 let online = null;
@@ -138,7 +143,45 @@ function addPlayer(id, metadata) {
 }
 
 function localPlayer() {
-  return online ? players.get(LOCAL_SEAT) : undefined;
+  return mode === "party" && hostPlays ? players.get(LOCAL_SEAT) : undefined;
+}
+
+function addLocalPlayer() {
+  if (players.has(LOCAL_SEAT)) return;
+  const name = cleanName(getSettings().name ?? "");
+  const me = { seat: LOCAL_SEAT, name: name || "Player", score: 0, connected: true, peer: null };
+  resetRound(me);
+  // First in the list, as the host is first to arrive.
+  const rest = [...players.entries()];
+  players.clear();
+  players.set(LOCAL_SEAT, me);
+  for (const [seat, player] of rest) players.set(seat, player);
+}
+
+function phoneCap() {
+  return mode === "controller" ? 1 : hostPlays ? MAX_PARTY - 1 : MAX_PARTY;
+}
+
+// phones: the guests, without the host's own seat
+function phonesConnected() {
+  return connectedPlayers().filter((p) => p.seat !== LOCAL_SEAT);
+}
+
+function setHostPlays(on) {
+  if (mode !== "party" || online || game.phase !== "lobby" || game.busy || on === hostPlays) return;
+  // Eight phones already fill the party; the host cannot take a seat from one.
+  if (on && host && host.links.size >= MAX_PARTY) return;
+  hostPlays = on;
+  store.set(PLAY_KEY, on ? "1" : "0");
+  if (on) addLocalPlayer();
+  else players.delete(LOCAL_SEAT);
+  if (host) host.maxGuests = phoneCap();
+  render();
+  broadcast();
+}
+
+function shownName(player) {
+  return player.seat === LOCAL_SEAT ? `${player.name} (you)` : player.name;
 }
 
 function playerOf(id) {
@@ -285,7 +328,7 @@ function advance() {
 }
 
 function beginGame() {
-  if (game.busy || connectedPlayers().length === 0) return;
+  if (game.busy || phonesConnected().length === 0) return;
   startRound();
 }
 
@@ -474,10 +517,12 @@ async function startHosting(chosen, matched = null) {
   startError = "";
   if (matched) {
     // An online match: its own code, kept apart from the stored personal one,
-    // and not resumed by a reload.
+    // and not resumed by a reload. The host always plays in one.
+    hostPlays = true;
     online = { size: matched.size, names: matched.names, settings: matched.settings, started: false, timer: null };
     code = matched.code;
   } else {
+    hostPlays = mode === "party" && store.get(PLAY_KEY) !== "0";
     store.set(MODE_KEY, mode);
     const stored = store.get(CODE_KEY);
     code = isValidCode(stored) ? stored : generateCode();
@@ -490,15 +535,13 @@ async function startHosting(chosen, matched = null) {
     seatByPeer.clear();
     resetGame();
     suspendGame();
+    if (hostPlays) addLocalPlayer();
     if (online) {
-      const name = cleanName(getSettings().name ?? "");
-      players.set(LOCAL_SEAT, { seat: LOCAL_SEAT, name: name || "Player", score: 0, connected: true, peer: null });
-      resetRound(players.get(LOCAL_SEAT));
       online.timer = setTimeout(onlineTimeout, ONLINE_WAIT_MS);
     }
   }
 
-  const mine = new Host({ maxGuests: mode === "controller" ? 1 : MAX_PARTY, silenceMs: SILENCE_MS });
+  const mine = new Host({ maxGuests: phoneCap(), silenceMs: SILENCE_MS });
   host = mine;
   mine.addEventListener("status", (e) => host === mine && onStatus(e));
   mine.addEventListener("message", (e) => host === mine && onMessage(e.detail));
@@ -761,14 +804,14 @@ function playersHtml() {
   return [...players.values()]
     .map(
       (p) =>
-        `<li class="who-item${p.connected ? " on" : ""}"><span class="who-name">${escapeHtml(p.name)}</span>` +
+        `<li class="who-item${p.connected ? " on" : ""}"><span class="who-name">${escapeHtml(shownName(p))}</span>` +
         `<span class="who-state">${p.connected ? "Connected" : "Away"}</span></li>`
     )
     .join("");
 }
 
 function canStart() {
-  return mode === "party" && game.phase === "lobby" && !game.busy && connectedPlayers().length > 0;
+  return mode === "party" && game.phase === "lobby" && !game.busy && phonesConnected().length > 0;
 }
 
 function renderModal() {
@@ -810,6 +853,14 @@ function renderModal() {
   line.textContent = statusText();
   line.classList.toggle("error", status.status === "error");
   $("togetherPlayers").innerHTML = playersHtml();
+  const roleRow = $("togetherRole");
+  roleRow.classList.toggle("hidden", !(mode === "party" && !online && game.phase === "lobby"));
+  for (const btn of roleRow.querySelectorAll("[data-role]")) {
+    const on = (btn.dataset.role === "play") === hostPlays;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.disabled = btn.dataset.role === "play" && !hostPlays && guestCount() >= MAX_PARTY;
+  }
   $("togetherStartBtn").classList.toggle("hidden", !(mode === "party" && game.phase === "lobby"));
   $("togetherStartBtn").disabled = !canStart();
 }
@@ -842,7 +893,7 @@ function standingsHtml(withDelta) {
       const delta = withDelta && player.points ? `<span class="standing-delta">+${player.points}</span>` : "";
       return (
         `<li class="standing${player.connected ? "" : " away"}"><span class="standing-rank">${rank}</span>` +
-        `<span class="standing-name">${escapeHtml(player.name)}</span>${delta}` +
+        `<span class="standing-name">${escapeHtml(shownName(player))}</span>${delta}` +
         `<span class="standing-score">${player.score}</span></li>`
       );
     })
@@ -877,7 +928,7 @@ function whoHtml() {
   return [...players.values()]
     .map(
       (p) =>
-        `<li class="who-item${p.answered ? " on" : ""}${p.connected ? "" : " away"}"><span class="who-name">${escapeHtml(p.name)}</span>` +
+        `<li class="who-item${p.answered ? " on" : ""}${p.connected ? "" : " away"}"><span class="who-name">${escapeHtml(shownName(p))}</span>` +
         `<span class="who-state">${p.answered ? "Answered" : p.connected ? "Thinking" : "Away"}</span></li>`
     )
     .join("");
@@ -996,6 +1047,10 @@ export function initHost() {
     const me = localPlayer();
     if (!pick || !me || game.phase !== "question" || game.closing || me.answered) return;
     recordAnswer(me, Number(pick.dataset.pick));
+  });
+  $("togetherRole").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-role]");
+    if (btn && !btn.disabled) setHostPlays(btn.dataset.role === "play");
   });
   $("togetherNewBtn").addEventListener("click", restartWithFreshCode);
   $("togetherStopBtn").addEventListener("click", stopHosting);

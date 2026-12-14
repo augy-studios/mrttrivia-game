@@ -59,8 +59,11 @@ facts the questions ask about.
 **Play together:** the people button opens pairing, built to
 `docs/STUN-p2p-spec.md` and `docs/CFTURN-p2p-spec.md` (`docs/pairing.md` has
 the details). Pick **Phone as controller** and a phone mirrors this game and
-answers on it; pick **Party** and up to eight phones answer the same question
-against the clock, with standings on the big screen. Phones join with the
+answers on it; pick **Party** and up to eight players answer the same question
+against the clock, with standings on the big screen. The host plays too by
+default, tapping answers on the big screen (it takes one of the eight seats, so
+seven phones); the lobby toggle **You: Play / Just show the screen** turns the
+host into a display only. Phones join with the
 six character code, the link, or the QR code. Party games are scored on the
 host and stay off the leaderboard. The phones talk to this page directly;
 the PeerJS broker only introduces them, and if a direct connection cannot
