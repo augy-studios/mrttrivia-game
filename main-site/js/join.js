@@ -15,6 +15,9 @@ const LAST_KEY = "mrttrivia.lastCode";
 const SEAT_KEY = "mrttrivia.seat";
 const NAME_KEY = "mrttrivia.guestName";
 const RELAY_KEY = "mrttrivia.relayCode"; // session storage
+const MATCH_KEY = "mrttrivia.match"; // session storage, set by js/host.js when a search finds a match
+const MATCH_RETRY_EVERY_MS = 2000;
+const MATCH_RETRY_FOR_MS = 20000;
 
 const PREFETCH_AFTER_MS = 5000;
 const STALE_AFTER_MS = 2000;
@@ -69,6 +72,11 @@ async function loadP2p() {
 
 /* ---- status line and views ---- */
 
+// Set when this page was opened by a found match: { code, players, settings }.
+let online = null;
+let retryUntil = 0;
+let retryTimer = null;
+
 // "form" | "waiting" | "live" | "problem"
 let view = "form";
 
@@ -83,7 +91,9 @@ function setView(next, { relay = false } = {}) {
     $("staleNote").hidden = true;
     $("partyNote").hidden = true;
   }
-  $("joinTitle").textContent = next === "live" ? "Playing together" : "Join a game";
+  $("joinTitle").textContent = next === "live" ? (online ? "Online match" : "Playing together") : online ? "Online match" : "Join a game";
+  $("onlineTag").hidden = !online;
+  if (next !== "problem" && next !== "form") $("searchAgainLink").hidden = true;
 }
 
 function say(text, tone = "") {
@@ -255,7 +265,18 @@ function renderStatus(detail) {
       showProblem(UNREACHABLE);
       break;
     case "error":
+      // The match's host may not have registered with the broker yet.
+      if (online && detail.type === "peer-unavailable" && Date.now() < retryUntil) {
+        setView("waiting");
+        say("Match found. Waiting for the host…");
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(() => {
+          if (online && view === "waiting") join(code);
+        }, MATCH_RETRY_EVERY_MS);
+        break;
+      }
       showForm(detail.message || "The connection failed.");
+      if (online) $("searchAgainLink").hidden = false;
       if (detail.type === "peer-unavailable") $("codeInput").focus();
       break;
     default:
@@ -282,6 +303,8 @@ function onMessage(message) {
 }
 
 function leave() {
+  clearTimeout(retryTimer);
+  retryUntil = 0;
   const g = guest;
   guest = null;
   clearTimeout(prefetchTimer);
@@ -300,6 +323,8 @@ function leave() {
 
 // Back out of an attempt that has not connected, or leave the problem screen.
 function cancel() {
+  clearTimeout(retryTimer);
+  retryUntil = 0;
   attemptToken = null;
   clearTimeout(prefetchTimer);
   guest?.close();
@@ -837,6 +862,29 @@ async function boot() {
       sent: [],
     };
     guest = { send: (m) => window.__mrttriviaDebug.sent.push(m), status: "connected", close() {}, leave() {} };
+  }
+
+  // Opened by "Find a match": join the matched code, and give the host a few
+  // seconds to register with the broker.
+  if (params.get("match") === "1" && fromLink) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(MATCH_KEY) ?? "null");
+      if (saved && typeof saved.code === "string" && norm(saved.code) === fromLink) {
+        online = saved;
+        if (typeof saved.name === "string" && saved.name.trim()) $("nameInput").value = saved.name.trim().slice(0, 20);
+        retryUntil = Date.now() + MATCH_RETRY_FOR_MS;
+      }
+    } catch {
+      // Not an online match page after all: an ordinary join.
+    }
+  }
+  if (online) {
+    const host = Array.isArray(online.players) ? online.players.find((p) => p?.host) : null;
+    const names = Array.isArray(online.players) ? online.players.map((p) => String(p?.name ?? "")).filter(Boolean).slice(0, 8) : [];
+    if (names.length) {
+      $("onlineHost").hidden = false;
+      $("onlineHost").textContent = `Players: ${names.join(", ")}${host ? `. Host: ${String(host.name ?? "")}` : ""}.`;
+    }
   }
 
   setView("form");

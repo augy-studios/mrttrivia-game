@@ -2,9 +2,11 @@
 // party game. The pairing itself is js/p2p.js; the rules of what travels are
 // in docs/pairing.md. Everything a phone sends is checked here.
 
-import { api } from "./api.js";
+import { api, clientKey } from "./api.js";
 import { gameAction, gameView, onGameChange, resumeGame, suspendGame } from "./game.js";
 import { Host, PROTOCOL_VERSION, generateCode, isValidCode, seatOf } from "./p2p.js";
+import { MatchSearch, formatWait } from "./matchmaking.js";
+import { getSettings } from "./settings.js";
 import { escapeHtml, hydrateIcons, openModal } from "./ui.js";
 
 const CODE_KEY = "mrttrivia.hostCode";
@@ -20,6 +22,15 @@ const REVEAL_MS = 12000;
 const NAME_MAX = 20;
 const GONE = new Set(["run_not_found", "run_over", "run_expired", "question_not_found"]);
 const ACTIONS = new Set(["answer", "next", "again"]);
+
+// Online matches are parties: everyone on their own device. The host's screen
+// plays too, as one more player, so a match of N is the host and N - 1 phones
+// and N is at most MAX_PARTY (and the same MAX_SIZE in api/match.js).
+const MATCH_SIZES = [2, 3, 4, 5, 6, 7, 8];
+const LOCAL_SEAT = "host-local";
+const ONLINE_WAIT_MS = 30000;
+const FOUND_MS = 2500;
+export const MATCH_KEY = "mrttrivia.match"; // session storage, read by js/join.js
 
 const $ = (id) => document.getElementById(id);
 
@@ -53,6 +64,12 @@ let code = null;
 let status = { status: "idle" };
 let retriedTaken = false;
 let startError = "";
+
+// An online match this screen hosts: { size, names, settings, started, timer }.
+let online = null;
+// The search that leads to one. state: idle | setup | searching | found | failed
+let search = null;
+const find = { state: "idle", waitedMs: 0, searching: 0, error: "", players: [], settings: {}, redirect: null };
 
 /* ---- the party ---- */
 
@@ -118,6 +135,10 @@ function addPlayer(id, metadata) {
     player.peer = id;
   }
   seatByPeer.set(id, seat);
+}
+
+function localPlayer() {
+  return online ? players.get(LOCAL_SEAT) : undefined;
 }
 
 function playerOf(id) {
@@ -410,6 +431,7 @@ function onJoin({ detail: { id, metadata } }) {
   if (mode === "party") addPlayer(id, metadata);
   render();
   broadcast(id);
+  if (online && !online.started && connectedPlayers().length >= online.size) startOnline();
 }
 
 function onLeave({ detail: { id } }) {
@@ -428,6 +450,10 @@ function onLeave({ detail: { id } }) {
 }
 
 function onStatus({ detail }) {
+  if (detail.taken && online) {
+    failOnline("That match code was already in use. Search again.");
+    return;
+  }
   if (detail.taken && !retriedTaken) {
     // Another tab, or the broker not yet letting go of a code: one fresh try.
     retriedTaken = true;
@@ -441,14 +467,22 @@ function onStatus({ detail }) {
 
 /* ---- hosting ---- */
 
-async function startHosting(chosen) {
+async function startHosting(chosen, matched = null) {
   if (host || !MODES.has(chosen)) return;
+  clearFind();
   mode = chosen;
   startError = "";
-  store.set(MODE_KEY, mode);
-  const stored = store.get(CODE_KEY);
-  code = isValidCode(stored) ? stored : generateCode();
-  store.set(CODE_KEY, code);
+  if (matched) {
+    // An online match: its own code, kept apart from the stored personal one,
+    // and not resumed by a reload.
+    online = { size: matched.size, names: matched.names, settings: matched.settings, started: false, timer: null };
+    code = matched.code;
+  } else {
+    store.set(MODE_KEY, mode);
+    const stored = store.get(CODE_KEY);
+    code = isValidCode(stored) ? stored : generateCode();
+    store.set(CODE_KEY, code);
+  }
   status = { status: "connecting" };
 
   if (mode === "party") {
@@ -456,6 +490,12 @@ async function startHosting(chosen) {
     seatByPeer.clear();
     resetGame();
     suspendGame();
+    if (online) {
+      const name = cleanName(getSettings().name ?? "");
+      players.set(LOCAL_SEAT, { seat: LOCAL_SEAT, name: name || "Player", score: 0, connected: true, peer: null });
+      resetRound(players.get(LOCAL_SEAT));
+      online.timer = setTimeout(onlineTimeout, ONLINE_WAIT_MS);
+    }
   }
 
   const mine = new Host({ maxGuests: mode === "controller" ? 1 : MAX_PARTY, silenceMs: SILENCE_MS });
@@ -478,6 +518,8 @@ async function startHosting(chosen) {
 // Stop: the code stops working at once, and the card is the solo game again.
 function stopHosting() {
   const was = mode;
+  if (online) clearTimeout(online.timer);
+  online = null;
   const old = host;
   host = null;
   old?.close();
@@ -499,7 +541,7 @@ function stopHosting() {
 // code, so a party starts again from an empty lobby.
 async function restartWithFreshCode() {
   const was = mode;
-  if (!was) return;
+  if (!was || online) return;
   const old = host;
   host = null;
   old?.close();
@@ -512,6 +554,112 @@ async function restartWithFreshCode() {
   }
   mode = null;
   await startHosting(was);
+}
+
+/* ---- online matches ---- */
+
+function startOnline() {
+  if (!online || online.started) return;
+  online.started = true;
+  clearTimeout(online.timer);
+  beginGame();
+  document.querySelector("[data-close-modal=togetherModal]")?.click();
+}
+
+// 30 s in: go with whoever arrived, if there is anyone besides the host.
+function onlineTimeout() {
+  if (!online || online.started) return;
+  if (connectedPlayers().length >= 2) startOnline();
+  else failOnline("Nobody joined the match.");
+}
+
+function failOnline(message) {
+  stopHosting();
+  find.state = "failed";
+  find.error = message;
+  render();
+}
+
+function hostSettings() {
+  return { mode: "Party quiz", questions: TOTAL, seconds: QUESTION_MS / 1000 };
+}
+
+function settingsText(s) {
+  const parts = [];
+  if (typeof s?.mode === "string") parts.push(s.mode);
+  if (Number.isFinite(s?.questions)) parts.push(`${s.questions} questions`);
+  if (Number.isFinite(s?.seconds)) parts.push(`${s.seconds} s each`);
+  return parts.join(", ");
+}
+
+function clearFind() {
+  search?.cancel();
+  search = null;
+  clearTimeout(find.redirect);
+  find.redirect = null;
+  find.state = "idle";
+  find.error = "";
+}
+
+function startSearch() {
+  if (host || search) return;
+  const size = Number($("findSize").value);
+  if (!MATCH_SIZES.includes(size)) return;
+  const name = cleanName(getSettings().name ?? "");
+  const mine = new MatchSearch({ clientKey: clientKey(), size, code: generateCode(), name, settings: hostSettings() });
+  search = mine;
+  mine.addEventListener("status", ({ detail }) => {
+    if (search !== mine) return;
+    find.waitedMs = detail.waitedMs;
+    find.searching = detail.searching;
+    renderFind();
+  });
+  mine.addEventListener("matched", ({ detail }) => search === mine && onMatched(detail));
+  mine.addEventListener("error", ({ detail }) => {
+    if (search !== mine) return;
+    search = null;
+    find.state = "failed";
+    find.error = detail.message;
+    render();
+  });
+  find.state = "searching";
+  find.waitedMs = 0;
+  find.searching = 0;
+  find.error = "";
+  render();
+  mine.start();
+}
+
+function onMatched(detail) {
+  search = null;
+  const names = detail.players.map((p) => p.name || "Player");
+  if (detail.role === "host") {
+    startHosting("party", { size: detail.size, names, settings: hostSettings(), code: detail.code });
+    return;
+  }
+  find.state = "found";
+  find.players = detail.players.map((p) => ({ name: p.name || "Player", host: p.host }));
+  find.settings = detail.settings;
+  render();
+  try {
+    sessionStorage.setItem(
+      MATCH_KEY,
+      JSON.stringify({ code: detail.code, players: find.players, settings: detail.settings, name: getSettings().name ?? "" })
+    );
+  } catch {
+    // Joining still works; the join page just shows less.
+  }
+  find.redirect = setTimeout(() => {
+    location.href = `/join?id=${encodeURIComponent(detail.code)}&match=1`;
+  }, FOUND_MS);
+}
+
+function renderFind() {
+  const waiting = formatWait(find.waitedMs);
+  $("findWait").textContent = `Searching for players… ${waiting}`;
+  const n = find.searching;
+  $("findOthers").textContent =
+    n === 0 ? "Nobody else is searching yet. Stay here and a match forms as players arrive." : `${n} ${n === 1 ? "other is" : "others are"} searching.`;
 }
 
 /* ---- screen wake lock ---- */
@@ -625,14 +773,39 @@ function canStart() {
 
 function renderModal() {
   const hosting = Boolean(mode);
-  $("togetherChoose").classList.toggle("hidden", hosting);
+  const finding = !hosting && find.state !== "idle";
+  $("togetherChoose").classList.toggle("hidden", hosting || finding);
+  $("togetherFind").classList.toggle("hidden", !finding);
   $("togetherHosting").classList.toggle("hidden", !hosting);
+  if (finding) {
+    $("findSetup").classList.toggle("hidden", find.state !== "setup");
+    $("findSearching").classList.toggle("hidden", find.state !== "searching");
+    $("findFound").classList.toggle("hidden", find.state !== "found");
+    $("findFailed").classList.toggle("hidden", find.state !== "failed");
+    $("findError").textContent = find.error;
+    if (find.state === "searching") renderFind();
+    if (find.state === "found") {
+      $("findPlayers").innerHTML = find.players
+        .map((p) => `<li class="who-item on"><span class="who-name">${escapeHtml(p.name)}</span><span class="who-state">${p.host ? "Host" : "Joining"}</span></li>`)
+        .join("");
+      const text = settingsText(find.settings);
+      $("findOptions").textContent = text ? `Host's game: ${text}. Joining now…` : "Joining now…";
+    }
+  }
+  const tag = $("togetherOnline");
+  tag.classList.toggle("hidden", !online);
+  $("togetherJoin").classList.toggle("hidden", Boolean(online));
+  $("togetherNewBtn").classList.toggle("hidden", Boolean(online));
+  if (online) {
+    const text = settingsText(online.settings);
+    tag.textContent = `Online match${text ? `: ${text}` : ""}. ${connectedPlayers().length} of ${online.size} here.`;
+  }
   const hint = $("togetherHint");
   const text = startError || (!navigator.onLine ? "Pairing needs a connection, and you look offline." : "");
   hint.textContent = text;
   hint.hidden = !text || hosting;
   if (!hosting) return;
-  renderJoin($("togetherJoin"));
+  if (!online) renderJoin($("togetherJoin"));
   const line = $("togetherStatus");
   line.textContent = statusText();
   line.classList.toggle("error", status.status === "error");
@@ -678,9 +851,18 @@ function standingsHtml(withDelta) {
 
 function optionsHtml() {
   const reveal = game.phase === "reveal";
+  const me = localPlayer();
   return game.question.options
     .map((option, i) => {
       const right = reveal && i === game.answer;
+      if (me && !reveal) {
+        const off = me.answered || game.closing || game.busy;
+        return (
+          `<button type="button" class="option${me.chosen === i ? " chosen" : ""}" data-pick="${i}"${off ? " disabled" : ""}>` +
+          `<span class="option-key" aria-hidden="true">${i + 1}</span>` +
+          `<span class="option-text">${escapeHtml(option)}</span><span class="option-mark" aria-hidden="true"></span></button>`
+        );
+      }
       return (
         `<div class="option static${right ? " right" : ""}"><span class="option-key" aria-hidden="true">${i + 1}</span>` +
         `<span class="option-text">${escapeHtml(option)}</span>` +
@@ -709,10 +891,11 @@ function renderParty() {
   const reveal = phase === "reveal";
   const final = phase === "final";
 
-  $("partyProgress").textContent = lobby ? "Party" : final ? "Game over" : `Question ${game.index} of ${TOTAL}`;
+  const tag = online ? "Online match" : "Party";
+  $("partyProgress").textContent = lobby ? tag : final ? "Game over" : `${online ? "Online match · " : ""}Question ${game.index} of ${TOTAL}`;
   $("partyTitle").textContent = lobby ? "Waiting for players" : final ? "Final standings" : game.question.prompt;
-  show("partyJoin", lobby);
-  if (lobby) renderJoin($("partyJoin"));
+  show("partyJoin", lobby && !online);
+  if (lobby && !online) renderJoin($("partyJoin"));
   show("partyClock", live);
   show("partyOptions", live || reveal);
   if (live || reveal) {
@@ -783,6 +966,36 @@ export function initHost() {
   });
   document.querySelectorAll("[data-host-mode]").forEach((btn) => {
     btn.addEventListener("click", () => startHosting(btn.dataset.hostMode));
+  });
+  $("findMatchBtn").addEventListener("click", () => {
+    find.state = "setup";
+    render();
+  });
+  $("findSize").innerHTML = MATCH_SIZES.map((n) => `<option value="${n}"${n === 4 ? " selected" : ""}>${n} players</option>`).join("");
+  $("findStartBtn").addEventListener("click", startSearch);
+  $("findAgainBtn").addEventListener("click", () => {
+    find.state = "setup";
+    find.error = "";
+    render();
+  });
+  for (const id of ["findBackBtn", "findCancelBtn", "findDoneBtn"]) {
+    $(id).addEventListener("click", () => {
+      clearFind();
+      render();
+    });
+  }
+  // Closing the panel ends the search.
+  new MutationObserver(() => {
+    if ($("togetherModal").classList.contains("hidden") && find.state !== "idle") {
+      clearFind();
+      render();
+    }
+  }).observe($("togetherModal"), { attributes: true, attributeFilter: ["class"] });
+  $("partyOptions").addEventListener("click", (e) => {
+    const pick = e.target.closest("[data-pick]");
+    const me = localPlayer();
+    if (!pick || !me || game.phase !== "question" || game.closing || me.answered) return;
+    recordAnswer(me, Number(pick.dataset.pick));
   });
   $("togetherNewBtn").addEventListener("click", restartWithFreshCode);
   $("togetherStopBtn").addEventListener("click", stopHosting);

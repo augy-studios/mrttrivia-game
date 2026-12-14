@@ -240,11 +240,56 @@
                             <span class="together-mode-desc">Everyone answers the same question on their own phone, against the clock.</span>
                         </span>
                     </button>
+                    <button class="together-mode" type="button" id="findMatchBtn">
+                        <span class="together-mode-icon" data-icon="users"></span>
+                        <span class="together-mode-text">
+                            <span class="together-mode-name">Find a match</span>
+                            <span class="together-mode-desc">Play a party quiz online with other players who are searching, each on their own device.</span>
+                        </span>
+                    </button>
                 </div>
                 <p id="togetherHint" class="mode-note together-error" role="status" aria-live="polite" hidden></p>
             </div>
 
+            <div id="togetherFind" class="together-find hidden">
+                <div id="findSetup">
+                    <p class="mode-note">Online match: you are paired with strangers who picked the same size.</p>
+                    <label id="findSizeRow" class="find-size">
+                        <span>Players in the match, you included</span>
+                        <select id="findSize" class="field"></select>
+                    </label>
+                    <div class="round-actions">
+                        <button id="findStartBtn" class="btn btn-primary pill" type="button">
+                            <span data-icon="users"></span>Find a match
+                        </button>
+                        <button id="findBackBtn" class="btn btn-quiet pill" type="button">Back</button>
+                    </div>
+                </div>
+                <div id="findSearching" class="hidden">
+                    <p id="findWait" class="together-status" role="status" aria-live="polite"></p>
+                    <p id="findOthers" class="mode-note"></p>
+                    <div class="round-actions">
+                        <button id="findCancelBtn" class="btn btn-quiet pill" type="button">Cancel</button>
+                    </div>
+                </div>
+                <div id="findFound" class="hidden">
+                    <p class="together-status" role="status" aria-live="polite">Match found</p>
+                    <ul id="findPlayers" class="who" aria-label="Players"></ul>
+                    <p id="findOptions" class="mode-note"></p>
+                </div>
+                <div id="findFailed" class="hidden">
+                    <p id="findError" class="together-status error" role="status" aria-live="polite"></p>
+                    <div class="round-actions">
+                        <button id="findAgainBtn" class="btn btn-primary pill" type="button">
+                            <span data-icon="refresh"></span>Search again
+                        </button>
+                        <button id="findDoneBtn" class="btn btn-quiet pill" type="button">Back</button>
+                    </div>
+                </div>
+            </div>
+
             <div id="togetherHosting" class="hidden">
+                <p id="togetherOnline" class="together-status hidden"></p>
                 <div id="togetherJoin" class="together-join"></div>
                 <p id="togetherStatus" class="together-status" role="status" aria-live="polite"></p>
                 <ul id="togetherPlayers" class="who" aria-label="Phones"></ul>

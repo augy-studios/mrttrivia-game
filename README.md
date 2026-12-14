@@ -45,6 +45,35 @@ Play together, phones joining a game on another screen, is built to
 `docs/STUN-p2p-spec.md` and `docs/CFTURN-p2p-spec.md`; `docs/pairing.md` says
 what this app does with them.
 
+## Online matches
+
+**Find a match** (Play together, beside the party option) pairs a player with
+strangers who are searching too, then plays a party quiz over the same
+peer to peer pairing as a hosted party (STUN, with the Cloudflare TURN relay
+as fallback). Controller mode is for your own phone and has no matchmaking.
+
+- The player picks a match size, 2 to 8 including themselves (a party seats
+  eight; the host's screen plays as one of them). Only players who picked the
+  same size are matched.
+- `POST /api/match` (`main-site/api/match.js`, client `main-site/js/matchmaking.js`)
+  keeps one queue shared by every uwugames app. A search polls about every
+  two seconds.
+- Skill first, then anyone: the match window starts at 0.1 of a 0 to 1
+  percentile and widens, and after 30 seconds anyone matches. Skill comes from
+  the server only: `mrtfacts_match_skill(client_key)` (via
+  `main-site/api/_lib/skill.js`) is where the mean of this browser's best three
+  leaderboard games stands among every player's. No games is unrated, and so is
+  a database without the function yet.
+- The longest waiting player hosts, and their options apply; the others see
+  them on the "Match found" screen. The host starts when everyone is in, or
+  after 30 seconds with at least two. Online matches are parties, so they stay
+  off the leaderboard.
+- Migrations: `005_uwugames_matchmaking.sql` (shared queue, already applied to
+  the live database) and `006_mrtfacts_match_skill.sql` (this game's skill;
+  run it after 005).
+- Manual step: add a Vercel Firewall rule for `/api/match`, keyed by IP, 120
+  requests per 60 seconds, action Deny.
+
 ## First setup
 
 1. Check MRT Station Guesser's migrations have run (`mrtguessr_stations`
