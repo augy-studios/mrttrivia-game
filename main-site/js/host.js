@@ -4,11 +4,11 @@
 
 import { api, clientKey } from "./api.js";
 import { gameAction, gameView, onGameChange, resumeGame, suspendGame } from "./game.js";
-import { Host, PROTOCOL_VERSION, generateCode, isValidCode, seatOf } from "./p2p.js";
+import { Host, PROTOCOL_VERSION, generateCode, hiddenIdOf, isValidCode, seatOf } from "./p2p.js";
 import { MatchSearch, formatWait } from "./matchmaking.js";
 import { freshMatch } from "./match-store.js";
 import { chatLink, chatReceive, chatReset, chatSlow, initChat } from "./chat.js";
-import { makeChatRelay } from "./chat-relay.js";
+import { loadBannedIds, makeChatRelay, saveBannedIds } from "./chat-relay.js";
 import { getSettings } from "./settings.js";
 import { escapeHtml, hydrateIcons, openModal } from "./ui.js";
 
@@ -126,6 +126,7 @@ function forgetMatch() {
 // seat that comes back keeps its score.
 const players = new Map();
 const seatByPeer = new Map();
+const hiddenIdBySeat = new Map(); // seat -> hidden player id; host only, never sent on
 
 const game = freshGame();
 
@@ -181,6 +182,8 @@ function resetRound(player) {
 
 function addPlayer(id, metadata) {
   const seat = seatFor(id, metadata);
+  const hid = hiddenIdOf(metadata);
+  if (hid) hiddenIdBySeat.set(seat, hid);
   let player = players.get(seat);
   const name = cleanName(metadata?.name);
   if (!player) {
@@ -636,6 +639,10 @@ function kickPlayer(seat) {
   if (!window.confirm(`Remove ${player.name}?`)) return;
   const peer = player.peer;
   if (peer) host.kick(peer);
+  // Also when the player is away and has no link to close.
+  host.banIds([hiddenIdBySeat.get(seat)]);
+  hiddenIdBySeat.delete(seat);
+  saveBannedIds(sessionStore, host.bannedIds());
   removePlayer(player, peer);
 }
 
@@ -696,7 +703,34 @@ function onStatus({ detail }) {
 
 /* ---- hosting ---- */
 
-async function startHosting(chosen, matched = null, resume = null) {
+// Removed players' hidden ids live in session storage, so a reload that
+// reopens the same code keeps refusing them. A new game or code starts clean.
+const sessionStore = {
+  get: (key) => {
+    try {
+      return sessionStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set: (key, value) => {
+    try {
+      sessionStorage.setItem(key, value);
+    } catch {
+      // The bans last until a reload.
+    }
+  },
+  remove: (key) => {
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      // Nothing to clear.
+    }
+  },
+};
+
+// sameCode: this start is a reload bringing back the same code.
+async function startHosting(chosen, matched = null, resume = null, sameCode = false) {
   if (host || !MODES.has(chosen)) return;
   clearFind();
   mode = chosen;
@@ -728,6 +762,7 @@ async function startHosting(chosen, matched = null, resume = null) {
   if (mode === "party") {
     players.clear();
     seatByPeer.clear();
+    hiddenIdBySeat.clear();
     resetGame();
     suspendGame();
     if (hostPlays) addLocalPlayer();
@@ -739,6 +774,8 @@ async function startHosting(chosen, matched = null, resume = null) {
   chatReset();
   chatLink(mode === "party");
   const mine = new Host({ maxGuests: phoneCap(), silenceMs: SILENCE_MS });
+  if (resume || sameCode) mine.banIds(loadBannedIds(sessionStore));
+  else saveBannedIds(sessionStore, []);
   host = mine;
   mine.addEventListener("status", (e) => host === mine && onStatus(e));
   mine.addEventListener("message", (e) => host === mine && onMessage(e.detail));
@@ -764,6 +801,7 @@ function stopHosting() {
   reopenTries = 0;
   clearTimeout(reopenTimer);
   forgetMatch();
+  saveBannedIds(sessionStore, []);
   const old = host;
   host = null;
   old?.close();
@@ -1332,5 +1370,5 @@ export function initHost() {
     return;
   }
   const saved = store.get(MODE_KEY);
-  if (MODES.has(saved)) startHosting(saved);
+  if (MODES.has(saved)) startHosting(saved, null, null, true);
 }

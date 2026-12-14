@@ -12,6 +12,7 @@ import { initUpdateBar } from "./update-bar.js";
 import { getSettings } from "./settings.js";
 import { api } from "./api.js";
 import { freshMatch } from "./match-store.js";
+import { getPlayerId } from "./player-id.js";
 import { chatLink, chatReceive, chatReset, chatSlow, initChat } from "./chat.js";
 
 const LAST_KEY = "mrttrivia.lastCode";
@@ -236,7 +237,7 @@ async function attempt(nextMode) {
   });
 
   try {
-    await g.connect(code, { seat: getSeat(), name: myName }, {
+    await g.connect(code, { seat: getSeat(), hid: getPlayerId(), name: myName }, {
       iceServers,
       timeoutMs: mode === "relay" ? lib.RELAY_TIMEOUT_MS : undefined,
     });

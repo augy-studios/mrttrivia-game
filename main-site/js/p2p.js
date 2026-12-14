@@ -7,11 +7,15 @@
 // TURN servers arrive at runtime from /api/turn, and only on a guest's second
 // attempt.
 
+import { validPlayerId } from "./player-id.js";
+
 const PEERJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js";
 const PEER_PREFIX = "mrttrivia-";
 const CODE_ALPHABET = "BCDFGHJKLMNPQRSTVWXYZ23456789";
 export const CODE_LENGTH = 6;
-export const PROTOCOL_VERSION = 1;
+// 2: the join carries a hidden player id, so a removed player stays removed
+// after a reload.
+export const PROTOCOL_VERSION = 2;
 export const CONNECT_TIMEOUT_MS = 15000;
 
 // STUN only. Supplying `config` replaces PeerJS's default, which includes a
@@ -227,6 +231,12 @@ class Connection extends EventTarget {
 
 /* ---- host ---- */
 
+// The hidden player id (js/player-id.js) a guest joined with, if it looks like
+// one of ours. Host side only: never relayed, shown or sent anywhere.
+export function hiddenIdOf(metadata) {
+  return validPlayerId(metadata?.hid);
+}
+
 // Seat ids come from the guest's metadata. Anything else is ignored.
 export function seatOf(metadata) {
   const seat = metadata?.seat;
@@ -234,6 +244,16 @@ export function seatOf(metadata) {
 }
 
 export class Host extends Connection {
+  // The hidden ids of removed players, for the host to keep across a reload.
+  bannedIds() {
+    return [...this.banned].filter((x) => x.startsWith("hid:")).map((x) => x.slice(4));
+  }
+
+  // Ids brought back after a reload that reopens the same code.
+  banIds(ids) {
+    for (const id of ids) if (validPlayerId(id)) this.banned.add(`hid:${id}`);
+  }
+
   // silenceMs: drop a guest not heard from for this long (0 turns it off).
   // Guests send a ping when they have nothing else to say.
   constructor({ maxGuests = 1, silenceMs = 0 } = {}) {
@@ -243,7 +263,7 @@ export class Host extends Connection {
     this.links = new Map(); // guest peer id -> open link
     this.heard = new Map(); // guest peer id -> last message time
     this.sweeper = null;
-    this.banned = new Set(); // peer ids and "seat:<id>" the host removed
+    this.banned = new Set(); // peer ids, "seat:<id>" and "hid:<id>" the host removed
   }
 
   // No relay on the host by default; see "Optional: host-side relay" in
@@ -260,7 +280,8 @@ export class Host extends Connection {
     this.peer.on("open", () => this.refreshStatus());
     this.peer.on("connection", (link) => {
       const seat = seatOf(link.metadata);
-      if (this.banned.has(link.peer) || (seat && this.banned.has(`seat:${seat}`))) {
+      const hid = hiddenIdOf(link.metadata);
+      if (this.banned.has(link.peer) || (seat && this.banned.has(`seat:${seat}`)) || (hid && this.banned.has(`hid:${hid}`))) {
         // Removed by the host: refused for the rest of this session.
         link.on("open", () => {
           link.send({ type: "kicked" });
@@ -364,6 +385,8 @@ export class Host extends Connection {
     this.banned.add(id);
     const seat = seatOf(link.metadata);
     if (seat) this.banned.add(`seat:${seat}`);
+    const hid = hiddenIdOf(link.metadata);
+    if (hid) this.banned.add(`hid:${hid}`);
     try {
       link.send({ type: "kicked" });
     } catch {

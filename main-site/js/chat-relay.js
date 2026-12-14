@@ -4,6 +4,7 @@
 // ends.
 
 import { cleanChat, makeRateLimit } from "./chat-core.js";
+import { validPlayerId } from "./player-id.js";
 
 // Decides what to do with one message from `from` (a player number), whose
 // name comes from the host's own player list, never from the message.
@@ -22,6 +23,27 @@ export function makeChatRelay(limiter = makeRateLimit()) {
       limiter.forget(from);
     },
   };
+}
+
+// The hidden ids of removed players, kept in session storage so a reload that
+// reopens the same code still refuses them. `store` is { get, set, remove }
+// over sessionStorage. Nothing here leaves the host.
+export const BANNED_IDS_KEY = "mrttrivia.bannedPids";
+export const MAX_BANNED_IDS = 50;
+
+export function loadBannedIds(store, key = BANNED_IDS_KEY) {
+  try {
+    const list = JSON.parse(store.get(key) ?? "[]");
+    return Array.isArray(list) ? list.map(validPlayerId).filter(Boolean).slice(-MAX_BANNED_IDS) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveBannedIds(store, ids, key = BANNED_IDS_KEY) {
+  const list = ids.map(validPlayerId).filter(Boolean).slice(-MAX_BANNED_IDS);
+  if (list.length) store.set(key, JSON.stringify(list));
+  else store.remove(key);
 }
 
 // Players the host removed: refused for the rest of the session, by peer id

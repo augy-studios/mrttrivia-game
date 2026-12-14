@@ -61,6 +61,11 @@ button beside their name; a removed device is refused for the rest of the
 session and sees "The host removed you from the game." Messages are drawn as
 plain text.
 
+Kicks also use a hidden random per-browser id (`js/player-id.js`) so a reload
+doesn't get round them; the id isn't the leaderboard key and never leaves the
+game connection. The host keeps removed ids in session storage, so a reload
+that reopens the same code still refuses them.
+
 **Find a match** (Play together, beside the party option) pairs a player with
 strangers who are searching too, then plays a party quiz over the same
 peer to peer pairing as a hosted party (STUN, with the Cloudflare TURN relay
