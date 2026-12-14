@@ -66,6 +66,12 @@ strangers who are searching too, then plays a party quiz over the same
 peer to peer pairing as a hosted party (STUN, with the Cloudflare TURN relay
 as fallback). Controller mode is for your own phone and has no matchmaking.
 
+- A reload brings the match back. The tab remembers it for 15 minutes
+  (session storage). The host reopens the same code as an ordinary party,
+  with a note saying so; the host starts it by hand and nobody is searched
+  for again. A guest on `/join` rejoins the same code, retrying every 2 s for
+  20 s while the host reloads too. Leaving, being removed, or a failed
+  rejoin forgets the match. A game in progress comes back as a lobby.
 - The player picks a match size, 2 to 8 including themselves (a party seats
   eight; the host's screen plays as one of them). Only players who picked the
   same size are matched.

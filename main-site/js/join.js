@@ -10,6 +10,7 @@ import { COLOR_THEMES, applyColorTheme, applyMode, getStoredColorTheme, getStore
 import { hydrateIcons, openModal, closeModal, closeTopModal, escapeHtml } from "./ui.js";
 import { initUpdateBar } from "./update-bar.js";
 import { getSettings } from "./settings.js";
+import { freshMatch } from "./match-store.js";
 import { chatLink, chatReceive, chatReset, chatSlow, initChat } from "./chat.js";
 
 const LAST_KEY = "mrttrivia.lastCode";
@@ -60,6 +61,31 @@ function getSeat() {
   const seat = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   lsSet(SEAT_KEY, seat);
   return seat;
+}
+
+/* ---- the match this tab joined, kept so a reload rejoins it ---- */
+
+// The stored match as a guest, or null: none, older than 15 minutes (then it
+// is dropped), or the one this tab hosts.
+function readMatch() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(MATCH_KEY) ?? "null");
+    const fresh = freshMatch(saved, Date.now(), "guest");
+    if (fresh) return fresh;
+    // This tab's own host match is for index to reopen; anything else is stale.
+    if (saved && saved.role !== "host") sessionStorage.removeItem(MATCH_KEY);
+  } catch {
+    // No session storage, or not JSON.
+  }
+  return null;
+}
+
+function forgetMatch() {
+  try {
+    sessionStorage.removeItem(MATCH_KEY);
+  } catch {
+    // Nothing to clear.
+  }
 }
 
 /* ---- pairing library, loaded lazily so a failure is a message ---- */
@@ -152,6 +178,10 @@ export async function join(input, { forceRelay = false } = {}) {
     $("codeInput").focus();
     return;
   }
+
+  // Joining some other code: the remembered match no longer applies.
+  const remembered = readMatch();
+  if (remembered && lib.normaliseCode(remembered.code) !== code) forgetMatch();
 
   ended = "";
   myName = $("nameInput").value.trim().slice(0, 20);
@@ -260,9 +290,22 @@ function renderStatus(detail) {
       startLive(Boolean(detail.relay));
       break;
     case "dropped":
+      if (online && !ended) {
+        // The host may be reloading: keep trying for a while, as when joining.
+        retryUntil = Date.now() + MATCH_RETRY_FOR_MS;
+        stopLive();
+        setView("waiting");
+        say("Connection lost. Reconnecting to the match…");
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(() => {
+          if (online && view === "waiting") join(code);
+        }, MATCH_RETRY_EVERY_MS);
+        break;
+      }
       showProblem("The connection dropped.", { reconnect: true });
       break;
     case "unreachable":
+      if (online) forgetMatch();
       showProblem(UNREACHABLE);
       break;
     case "error":
@@ -277,7 +320,11 @@ function renderStatus(detail) {
         break;
       }
       showForm(detail.message || "The connection failed.");
-      if (online) $("searchAgainLink").hidden = false;
+      if (online) {
+        $("searchAgainLink").hidden = false;
+        // Not coming back on a reload: the match is gone.
+        forgetMatch();
+      }
       if (detail.type === "peer-unavailable") $("codeInput").focus();
       break;
     default:
@@ -319,8 +366,8 @@ function onKicked() {
   guest?.close();
   guest = null;
   lsRemove(LAST_KEY);
+  forgetMatch();
   try {
-    sessionStorage.removeItem(MATCH_KEY);
     sessionStorage.removeItem(RELAY_KEY);
   } catch {
     // Nothing to clear.
@@ -332,6 +379,8 @@ function onKicked() {
 
 function leave() {
   chatReset();
+  forgetMatch();
+  online = null;
   clearTimeout(retryTimer);
   retryUntil = 0;
   const g = guest;
@@ -846,7 +895,9 @@ async function boot() {
   const norm = (v) => (lib ? lib.normaliseCode(v) : String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6));
 
   const params = new URLSearchParams(location.search);
-  const fromLink = norm(params.get("id"));
+  // A reload of an online match rejoins it, even if the address lost its code.
+  const remembered = readMatch();
+  const fromLink = norm(params.get("id")) || (remembered ? norm(remembered.code) : "");
   $("codeInput").value = fromLink || norm(lsGet(LAST_KEY));
   $("nameInput").value = (lsGet(NAME_KEY) || getSettings().name || "").slice(0, 20);
 
@@ -899,17 +950,10 @@ async function boot() {
 
   // Opened by "Find a match": join the matched code, and give the host a few
   // seconds to register with the broker.
-  if (params.get("match") === "1" && fromLink) {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(MATCH_KEY) ?? "null");
-      if (saved && typeof saved.code === "string" && norm(saved.code) === fromLink) {
-        online = saved;
-        if (typeof saved.name === "string" && saved.name.trim()) $("nameInput").value = saved.name.trim().slice(0, 20);
-        retryUntil = Date.now() + MATCH_RETRY_FOR_MS;
-      }
-    } catch {
-      // Not an online match page after all: an ordinary join.
-    }
+  if (remembered && fromLink && norm(remembered.code) === fromLink) {
+    online = remembered;
+    if (typeof remembered.name === "string" && remembered.name.trim()) $("nameInput").value = remembered.name.trim().slice(0, 20);
+    retryUntil = Date.now() + MATCH_RETRY_FOR_MS;
   }
   if (online) {
     const host = Array.isArray(online.players) ? online.players.find((p) => p?.host) : null;

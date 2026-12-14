@@ -42,6 +42,7 @@ connected player has answered or after 20 s.
 | `mrttrivia.hostCode` | local storage, host | The code, reused after a reload. |
 | `mrttrivia.hostMode` | local storage, host | `controller` or `party` while hosting; absent when not. A reload resumes hosting in that mode. |
 | `mrttrivia.lastCode` | local storage, guest | The last code joined. |
+| `mrttrivia.match` | session storage, either | The online match this tab is in: `role` (host or guest), `code`, players, settings, `at`. Ignored after 15 minutes. A reload reopens it: the host as an ordinary party on that code, a guest by rejoining it. Cleared on leaving, removal or a failed rejoin. |
 | `mrttrivia.seat` | local storage, guest | A random seat id (`[A-Za-z0-9_-]{8,40}`), sent in `metadata.seat`, so a reload keeps the party seat and score. |
 | `mrttrivia.guestName` | local storage, guest | The name typed on the join page; ahead of the leaderboard name next time. |
 | `mrttrivia.relayCode` | session storage, guest | The code that last needed the relay, so a reconnect skips the direct attempt. |
