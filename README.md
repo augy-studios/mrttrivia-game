@@ -47,6 +47,20 @@ what this app does with them.
 
 ## Online matches
 
+**Live chat** (parties and online matches, on the host screen and on joined
+phones; not the single phone controller mode). Free text up to 140 characters
+passes the GFTV word filter (`js/chat-core.js`, the same lists as
+links.gftv.asia), plus one tap quick reactions. Chat goes peer to peer over the
+game's own connection, relayed by the host, and is never sent to or stored on a
+server; it is gone when the game ends. The host cleans every message, limits
+each player to 3 messages per 5 seconds ("Slow down a little.") and takes names
+from its own player list. Players can mute someone (this device only, this
+session), turn chat off for every uwu game on the device (Settings, or "Turn
+chat off" in the panel), and the host can remove a player with the Remove
+button beside their name; a removed device is refused for the rest of the
+session and sees "The host removed you from the game." Messages are drawn as
+plain text.
+
 **Find a match** (Play together, beside the party option) pairs a player with
 strangers who are searching too, then plays a party quiz over the same
 peer to peer pairing as a hosted party (STUN, with the Cloudflare TURN relay

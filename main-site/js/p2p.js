@@ -243,6 +243,7 @@ export class Host extends Connection {
     this.links = new Map(); // guest peer id -> open link
     this.heard = new Map(); // guest peer id -> last message time
     this.sweeper = null;
+    this.banned = new Set(); // peer ids and "seat:<id>" the host removed
   }
 
   // No relay on the host by default; see "Optional: host-side relay" in
@@ -259,6 +260,14 @@ export class Host extends Connection {
     this.peer.on("open", () => this.refreshStatus());
     this.peer.on("connection", (link) => {
       const seat = seatOf(link.metadata);
+      if (this.banned.has(link.peer) || (seat && this.banned.has(`seat:${seat}`))) {
+        // Removed by the host: refused for the rest of this session.
+        link.on("open", () => {
+          link.send({ type: "kicked" });
+          link.close({ flush: true });
+        });
+        return;
+      }
       if (this.maxGuests === 1) {
         // The newcomer replaces the incumbent.
         for (const old of [...this.links.values()]) this.drop(old);
@@ -344,6 +353,27 @@ export class Host extends Connection {
       this.dispatchEvent(new CustomEvent("leave", { detail: { id: link.peer, metadata: link.metadata } }));
       this.refreshStatus();
     }
+  }
+
+  // Remove a guest for good: told why, then closed after the message flushes,
+  // and its peer id and seat refused if they come back. The app does not hear
+  // "leave"; it removes the player itself.
+  kick(id) {
+    const link = this.links.get(id);
+    if (!link) return false;
+    this.banned.add(id);
+    const seat = seatOf(link.metadata);
+    if (seat) this.banned.add(`seat:${seat}`);
+    try {
+      link.send({ type: "kicked" });
+    } catch {
+      // Closing it anyway.
+    }
+    this.links.delete(id);
+    this.heard.delete(id);
+    link.close({ flush: true });
+    this.refreshStatus();
+    return true;
   }
 
   // To one guest when `to` is given, otherwise to all of them.

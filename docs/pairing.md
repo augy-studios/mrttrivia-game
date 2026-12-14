@@ -64,6 +64,7 @@ field is checked by the receiver; received strings never go into
 | `{ type: "input", action: "next" }` | Controller only: the host's Next question / See your score. |
 | `{ type: "input", action: "again" }` | Controller only: Play again on the result screen. |
 | `{ type: "ping" }` | Sent every second. The host drops a guest it has not heard from for 6 s. |
+| `{ type: "chat", text }` | Party only. Raw text; the host cleans (`chat-core.js`), rate limits (3 per 5 s per player) and relays it. |
 | `{ type: "bye" }` | Leaving on purpose. Controller: the host retires its code and publishes a fresh one. Party: the seat is freed. |
 
 ### Host to guest
@@ -72,6 +73,9 @@ field is checked by the receiver; received strings never go into
 | --- | --- |
 | `{ type: "state", t, ...view }` | A full snapshot, 20 a second and on every change. `t` is the host's `Date.now()`. |
 | `{ type: "full" }` | No seat left. |
+| `{ type: "chat", from, name, text, mine }` | A cleaned chat line. `from` is a per session chat id (never the seat), `name` comes from the host's player list, `mine` is true on the sender's own copy. Never stored. Old guests ignore unknown types, so the protocol version is unchanged. |
+| `{ type: "chatSlow" }` | Only to a sender over the rate limit. |
+| `{ type: "kicked" }` | The host removed this guest (also sent to a removed guest that comes back: its peer id and seat are refused for the session). The host then closes the link. |
 | `{ type: "old" }` | The guest's `v` is not this host's; the guest asks for a reload. |
 
 ### `state` in controller mode

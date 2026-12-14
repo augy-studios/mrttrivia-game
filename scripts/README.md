@@ -8,6 +8,7 @@ dependencies; the Node scripts need Node 18 or later and no dependencies.
 | `fetch_wikidata.py` | Run once. Fetches opening dates, depth, former names and structure from Wikidata, fills gaps from Wikipedia infoboxes and then from Land Transport Guru's station fact boxes, joins them to `main-site/data/stations.geojson` by English name, writes `facts.json`, and prints coverage and any disagreement with Land Transport Guru. About four minutes: one Land Transport Guru page a second. |
 | `seed_supabase.py` | Loads `facts.json` into `mrtfacts_stations` and `mrtfacts_lines`, joined to `mrtguessr_stations` on English name. Upserts, so safe to run again. `--dry-run` prints what it would send; `--sql` writes the same rows as the next numbered file in `migrations/`. |
 | `sample-questions.mjs [count] [template]` | Prints generated questions from `facts.json` with the API's own generator, for checking by eye. |
+| `test-chat.mjs` | Chat filter, rate limit, the host relay decisions and kicking a guest, with no DOM or network. |
 | `check-sw.mjs` | Fails if `skipWaiting()` or `clients.claim()` appear outside the service worker's message handler, or other update bar rules break. |
 | `check-precache.mjs` | Fails if a `PRECACHE` entry is missing on disk, or a module or data file is not precached. |
 | `check-theme.mjs` | Fails if a page's pre-paint script drifts from the hours or key in `js/theme.js`. |

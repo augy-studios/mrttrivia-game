@@ -25,6 +25,7 @@ export const icons = {
   ),
   // A route line with stops, for the station list.
   list: svg(`<path d="M6 4v16"/><circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="6" cy="18" r="2" fill="currentColor"/><path d="M11 6h8M11 12h8M11 18h8"/>`),
+  chat: svg(`<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5v-8Z"/>`),
   refresh: svg(`<path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 15.5"/><path d="M20 20v-4.5h-4.5"/>`),
   send: svg(`<path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/>`),
   check: svg(`<path d="m5 12.5 4.5 4.5L19 7.5"/>`),

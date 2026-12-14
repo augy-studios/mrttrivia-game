@@ -6,6 +6,8 @@ import { api, clientKey } from "./api.js";
 import { gameAction, gameView, onGameChange, resumeGame, suspendGame } from "./game.js";
 import { Host, PROTOCOL_VERSION, generateCode, isValidCode, seatOf } from "./p2p.js";
 import { MatchSearch, formatWait } from "./matchmaking.js";
+import { chatLink, chatReceive, chatReset, chatSlow, initChat } from "./chat.js";
+import { makeChatRelay } from "./chat-relay.js";
 import { getSettings } from "./settings.js";
 import { escapeHtml, hydrateIcons, openModal } from "./ui.js";
 
@@ -85,6 +87,13 @@ const seatByPeer = new Map();
 
 const game = freshGame();
 
+// Live chat. The host cleans, rate limits and relays every message, so a
+// guest cannot skip the filter for anyone else. A player's chat id is a
+// counter, never its seat, which stays private. "h" is the host's own screen.
+const HOST_CID = "h";
+const chatRelay = makeChatRelay();
+let nextCid = 1;
+
 function freshGame() {
   return {
     phase: "lobby", // lobby | question | reveal | final
@@ -131,7 +140,7 @@ function addPlayer(id, metadata) {
   let player = players.get(seat);
   const name = cleanName(metadata?.name);
   if (!player) {
-    player = { seat, name: name || `Player ${players.size + 1}`, score: 0, connected: true, peer: id };
+    player = { seat, cid: `p${nextCid++}`, name: name || `Player ${players.size + 1}`, score: 0, connected: true, peer: id };
     resetRound(player);
     players.set(seat, player);
   } else {
@@ -149,7 +158,7 @@ function localPlayer() {
 function addLocalPlayer() {
   if (players.has(LOCAL_SEAT)) return;
   const name = cleanName(getSettings().name ?? "");
-  const me = { seat: LOCAL_SEAT, name: name || "Player", score: 0, connected: true, peer: null };
+  const me = { seat: LOCAL_SEAT, cid: HOST_CID, name: name || "Player", score: 0, connected: true, peer: null };
   resetRound(me);
   // First in the list, as the host is first to arrive.
   const rest = [...players.entries()];
@@ -424,6 +433,9 @@ function onMessage({ message, from }) {
     case "bye":
       onBye(from);
       break;
+    case "chat":
+      onChat(message, from);
+      break;
     default:
       // ping is recorded by p2p.js; anything unknown is ignored.
       break;
@@ -460,14 +472,72 @@ function onBye(from) {
     restartWithFreshCode();
     return;
   }
-  const player = playerOf(from);
-  if (player) players.delete(player.seat);
+  removePlayer(playerOf(from), from);
+}
+
+// A guest that left for good or was removed: the seat is freed.
+function removePlayer(player, from) {
+  if (player) {
+    players.delete(player.seat);
+    chatRelay.forget(player.cid);
+  }
   seatByPeer.delete(from);
   render();
   broadcast();
   if (game.phase === "question" && !game.closing && connectedPlayers().length && connectedPlayers().every((p) => p.answered)) {
     closeQuestion();
   }
+}
+
+/* ---- chat and removing a guest ---- */
+
+function hostChatName() {
+  return players.get(LOCAL_SEAT)?.name || cleanName(getSettings().name ?? "") || "Host";
+}
+
+// Everyone gets the cleaned text, the sender included. `mine` is true only for
+// the copy that goes back to its own sender.
+function deliverChat(message) {
+  if (message.from === HOST_CID) chatReceive({ ...message, mine: true });
+  else chatReceive(message);
+  if (!host) return;
+  for (const id of host.links.keys()) {
+    host.send({ ...message, mine: playerOf(id)?.cid === message.from }, id);
+  }
+}
+
+function onChat(message, from) {
+  if (mode !== "party") return;
+  const player = playerOf(from);
+  if (!player || typeof message.text !== "string") return;
+  const result = chatRelay.handle(player.cid, player.name, message.text);
+  if (result.kind === "slow") host.send({ type: "chatSlow" }, from);
+  else if (result.kind === "send") deliverChat(result.message);
+}
+
+function sendHostChat(text) {
+  if (mode !== "party") return;
+  const result = chatRelay.handle(HOST_CID, hostChatName(), text);
+  if (result.kind === "slow") chatSlow();
+  else if (result.kind === "send") deliverChat(result.message);
+}
+
+function kickPlayer(seat) {
+  const player = players.get(seat);
+  if (mode !== "party" || !host || !player || player.seat === LOCAL_SEAT) return;
+  if (!window.confirm(`Remove ${player.name}?`)) return;
+  const peer = player.peer;
+  if (peer) host.kick(peer);
+  removePlayer(player, peer);
+}
+
+function kickButton(p) {
+  return p.seat === LOCAL_SEAT ? "" : `<button type="button" class="player-kick" data-kick="${escapeHtml(p.seat)}" aria-label="Remove ${escapeHtml(p.name)}">Remove</button>`;
+}
+
+function onKickClick(e) {
+  const btn = e.target.closest("[data-kick]");
+  if (btn) kickPlayer(btn.dataset.kick);
 }
 
 function onJoin({ detail: { id, metadata } }) {
@@ -541,6 +611,8 @@ async function startHosting(chosen, matched = null) {
     }
   }
 
+  chatReset();
+  chatLink(mode === "party");
   const mine = new Host({ maxGuests: phoneCap(), silenceMs: SILENCE_MS });
   host = mine;
   mine.addEventListener("status", (e) => host === mine && onStatus(e));
@@ -567,6 +639,7 @@ function stopHosting() {
   host = null;
   old?.close();
   mode = null;
+  chatReset();
   status = { status: "idle" };
   retriedTaken = false;
   store.remove(MODE_KEY);
@@ -589,6 +662,7 @@ async function restartWithFreshCode() {
   host = null;
   old?.close();
   status = { status: "connecting" };
+  chatReset();
   store.remove(CODE_KEY);
   if (was === "party") {
     resetGame();
@@ -805,7 +879,7 @@ function playersHtml() {
     .map(
       (p) =>
         `<li class="who-item${p.connected ? " on" : ""}"><span class="who-name">${escapeHtml(shownName(p))}</span>` +
-        `<span class="who-state">${p.connected ? "Connected" : "Away"}</span></li>`
+        `<span class="who-state">${p.connected ? "Connected" : "Away"}</span>${kickButton(p)}</li>`
     )
     .join("");
 }
@@ -929,7 +1003,7 @@ function whoHtml() {
     .map(
       (p) =>
         `<li class="who-item${p.answered ? " on" : ""}${p.connected ? "" : " away"}"><span class="who-name">${escapeHtml(shownName(p))}</span>` +
-        `<span class="who-state">${p.answered ? "Answered" : p.connected ? "Thinking" : "Away"}</span></li>`
+        `<span class="who-state">${p.answered ? "Answered" : p.connected ? "Thinking" : "Away"}</span>${kickButton(p)}</li>`
     )
     .join("");
 }
@@ -1048,6 +1122,9 @@ export function initHost() {
     if (!pick || !me || game.phase !== "question" || game.closing || me.answered) return;
     recordAnswer(me, Number(pick.dataset.pick));
   });
+  initChat(sendHostChat);
+  $("togetherPlayers").addEventListener("click", onKickClick);
+  $("partyWho").addEventListener("click", onKickClick);
   $("togetherRole").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-role]");
     if (btn && !btn.disabled) setHostPlays(btn.dataset.role === "play");

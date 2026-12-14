@@ -10,6 +10,7 @@ import { COLOR_THEMES, applyColorTheme, applyMode, getStoredColorTheme, getStore
 import { hydrateIcons, openModal, closeModal, closeTopModal, escapeHtml } from "./ui.js";
 import { initUpdateBar } from "./update-bar.js";
 import { getSettings } from "./settings.js";
+import { chatLink, chatReceive, chatReset, chatSlow, initChat } from "./chat.js";
 
 const LAST_KEY = "mrttrivia.lastCode";
 const SEAT_KEY = "mrttrivia.seat";
@@ -291,6 +292,14 @@ function onMessage(message) {
   clearStale();
   if (message.type === "state") {
     applySnapshot(message);
+  } else if (message.type === "chat") {
+    if (typeof message.text === "string" && typeof message.from === "string") {
+      chatReceive({ from: message.from, name: message.name, text: message.text, mine: message.mine === true });
+    }
+  } else if (message.type === "chatSlow") {
+    chatSlow();
+  } else if (message.type === "kicked") {
+    onKicked();
   } else if (message.type === "full") {
     ended = "full";
     guest?.close();
@@ -302,7 +311,27 @@ function onMessage(message) {
   }
 }
 
+// The host removed this device: no resume, no retry, and a plain message.
+function onKicked() {
+  ended = "kicked";
+  clearTimeout(retryTimer);
+  retryUntil = 0;
+  guest?.close();
+  guest = null;
+  lsRemove(LAST_KEY);
+  try {
+    sessionStorage.removeItem(MATCH_KEY);
+    sessionStorage.removeItem(RELAY_KEY);
+  } catch {
+    // Nothing to clear.
+  }
+  online = null;
+  chatReset();
+  showForm("The host removed you from the game.");
+}
+
 function leave() {
+  chatReset();
   clearTimeout(retryTimer);
   retryUntil = 0;
   const g = guest;
@@ -364,6 +393,7 @@ function startLive(relay) {
 }
 
 function stopLive() {
+  chatLink(false);
   clearInterval(pingTimer);
   clearInterval(staleTimer);
   clearTimeout(pendingTimer);
@@ -514,6 +544,8 @@ function applySnapshot(m) {
   // A new question, or the host answering for us, ends the wait.
   if (pending && (pending.q !== s.q || s.chosen != null || s.you?.chosen != null)) clearPending();
 
+  // Chat is for parties and online matches, not the single phone controller.
+  if (s.mode === "party") chatLink(true);
   const prev = snapshot;
   snapshot = s;
   const key = JSON.stringify({ s: { ...s, left: 0 }, p: pending && pending.index });
@@ -832,6 +864,7 @@ async function boot() {
   $("reconnectBtn").addEventListener("click", () => join(code || $("codeInput").value));
   $("reloadBtn").addEventListener("click", () => location.reload());
   $("leaveBtn").addEventListener("click", leave);
+  initChat((text) => guest?.send({ type: "chat", text }));
   $("screen").addEventListener("click", onScreenClick);
 
   // Back from the background. Never retry `unreachable`: the network has not
