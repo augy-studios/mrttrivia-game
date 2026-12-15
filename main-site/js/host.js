@@ -4,7 +4,7 @@
 
 import { api, clientKey } from "./api.js";
 import { gameAction, gameView, onGameChange, resumeGame, suspendGame } from "./game.js";
-import { Host, PROTOCOL_VERSION, generateCode, hiddenIdOf, isValidCode, seatOf } from "./p2p.js";
+import { Host, PROTOCOL_VERSION, generateCode, isValidCode, seatOf } from "./p2p.js";
 import { MatchSearch, formatWait } from "./matchmaking.js";
 import { freshMatch, validRanked } from "./match-store.js";
 import { chatLink, chatReceive, chatReset, chatSlow, initChat } from "./chat.js";
@@ -215,9 +215,9 @@ function resetRound(player) {
   player.points = null;
 }
 
-function addPlayer(id, metadata) {
+// hid: the hidden id from the guest's hello (never from the metadata).
+function addPlayer(id, metadata, hid) {
   const seat = seatFor(id, metadata);
-  const hid = hiddenIdOf(metadata);
   if (hid) hiddenIdBySeat.set(seat, hid);
   let player = players.get(seat);
   const name = cleanName(metadata?.name);
@@ -786,8 +786,8 @@ function onKickClick(e) {
   if (btn) kickPlayer(btn.dataset.kick);
 }
 
-function onJoin({ detail: { id, metadata } }) {
-  if (mode === "party") addPlayer(id, metadata);
+function onJoin({ detail: { id, metadata, hid } }) {
+  if (mode === "party") addPlayer(id, metadata, hid);
   render();
   broadcast(id);
   if (online && !online.started && connectedPlayers().length >= online.size) startOnline();

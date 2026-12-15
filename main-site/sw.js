@@ -31,7 +31,7 @@
 // 4. Nothing under /api/ is ever cached. A cached question or leaderboard is
 //    a wrong answer, not a stale one.
 
-const VERSION = "mrttrivia-v13";
+const VERSION = "mrttrivia-v14";
 
 const SHELL = `mrttrivia-shell-${VERSION}`;
 

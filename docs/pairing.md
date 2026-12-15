@@ -52,7 +52,7 @@ connected player has answered or after 20 s.
 The guest's party name is sent as `metadata.name` and comes from the saved
 leaderboard name in `mrttrivia.settings` when there is one.
 
-## Protocol, version 1
+## Protocol, version 3
 
 Plain JSON-able objects with a `type`. Unknown types are ignored. Every
 field is checked by the receiver; received strings never go into
@@ -62,7 +62,7 @@ field is checked by the receiver; received strings never go into
 
 | Message | Meaning |
 | --- | --- |
-| `{ type: "hello", v: 1 }` | Sent on open. The host answers with a `state`. |
+| `{ type: "hello", v: 3, hid }` | Sent on open. `hid` is the hidden player id (`js/player-id.js`), only ever sent here, never in the connect metadata (which the signalling server sees). The host holds a link as pending until its hello arrives, refuses a banned peer id, seat or `hid` with `kicked` before any seat is taken, answers a wrong `v` with `old` and closes a link with no hello after 10 s. Then it answers with a `state`. |
 | `{ type: "input", action: "answer", index, q }` | Answer option `index` (0 to 3) of question `q` (the `q` from the last `state`). Ignored if `q` is not the open question, or the player already answered. |
 | `{ type: "input", action: "next" }` | Controller only: the host's Next question / See your score. |
 | `{ type: "input", action: "again" }` | Controller only: Play again on the result screen. |
