@@ -54,6 +54,12 @@ await test("planJoin: a client with a run in the match gets it back", () => {
   assert.equal(planJoin(rows, KEY("a"), Date.now()).existing.id, "a", "the host too");
 });
 
+await test("planJoin: a member's repeat join gives its run back even after the join window", () => {
+  const rows = [row("a", KEY("a"), MATCH_FRESH_MS + 60000), row("b", KEY("b"), MATCH_FRESH_MS + 59000)];
+  assert.equal(planJoin(rows, KEY("b"), Date.now()).existing.id, "b", "a reload late in a long match is not a new join");
+  assert.throws(() => planJoin(rows, KEY("c"), Date.now()), { status: 410, code: "match_over" }, "a stranger is still too late");
+});
+
 await test("planJoin: no match, match too old, match full", () => {
   assert.throws(() => planJoin([], KEY("a"), Date.now()), { status: 404, code: "no_match" });
   assert.throws(() => planJoin([row("a", KEY("a"), MATCH_FRESH_MS + 1000)], KEY("b"), Date.now()), { status: 410, code: "match_over" });
@@ -381,6 +387,122 @@ await test("a match cannot be joined more than ten minutes after the host's run"
   const r = await call(runNew, { client_key: KEY("p"), race_id: h.body.race_id });
   assert.equal(r.status, 410);
   assert.equal(r.body.error, "match_over");
+});
+
+/* ---- a reload: the same run, the same seat ---- */
+
+await test("a repeat join returns the same run, with where it stands, and no second row", async () => {
+  const h = await call(runNew, { client_key: KEY("R"), race: true });
+  const id = h.body.race_id;
+  const first = await call(runNew, { client_key: KEY("r"), race_id: id });
+  assert.deepEqual([first.body.answered, first.body.run_score, first.body.finished], [0, 0, false]);
+  const rows = () => db.runs.filter((r) => r.race_id === id).length;
+  assert.equal(rows(), 2);
+
+  // The guest answers question 1, then reloads and joins again.
+  const hostQ = await call(questionNew, { client_key: KEY("R"), run_id: h.body.run_id });
+  const copy = await call(questionNew, { client_key: KEY("r"), run_id: first.body.run_id, race_id: id });
+  const right = db.questions.find((x) => x.id === copy.body.question_id).answer_index;
+  const hit = await call(questionAnswer, { client_key: KEY("r"), question_id: copy.body.question_id, index: right });
+  assert.ok(hit.body.points >= 100);
+  const again = await call(runNew, { client_key: KEY("r"), race_id: id });
+  assert.equal(again.status, 200);
+  assert.equal(again.body.run_id, first.body.run_id, "the same run, not a duplicate");
+  assert.equal(again.body.answered, 1, "the answered question stays as recorded");
+  assert.equal(again.body.run_score, hit.body.points);
+  assert.equal(rows(), 2, "no second row");
+  // Joining many more times changes nothing.
+  for (let i = 0; i < 3; i++) assert.equal((await call(runNew, { client_key: KEY("r"), race_id: id })).body.run_id, first.body.run_id);
+  assert.equal(rows(), 2);
+  // Questions it already answered are not served again: the next one is asked
+  // for only when the host has served it.
+  const next = await call(questionNew, { client_key: KEY("r"), run_id: first.body.run_id, race_id: id });
+  assert.equal(next.status, 409);
+  assert.equal(next.body.error, "not_ready");
+  assert.ok(hostQ.body.question_id);
+});
+
+await test("a host's resume reuses its run: no new run, no new race, the same pending question", async () => {
+  const h = await call(runNew, { client_key: KEY("T"), race: true });
+  const id = h.body.race_id;
+  const runs = db.runs.length;
+  const q1 = await call(questionNew, { client_key: KEY("T"), run_id: h.body.run_id });
+  // After a reload the host asks its own run, with the ids it kept.
+  const resumed = await call(questionNew, { client_key: KEY("T"), run_id: h.body.run_id });
+  assert.equal(resumed.body.question_id, q1.body.question_id, "the unanswered question comes back");
+  assert.equal(resumed.body.index, 1);
+  assert.equal(db.runs.length, runs, "no run was opened");
+  assert.equal(db.runs.find((r) => r.id === h.body.run_id).race_id, id);
+  // Answered before the reload: the next question is the one to resume at,
+  // with the score so far on it.
+  const right = db.questions.find((x) => x.id === q1.body.question_id).answer_index;
+  const hit = await call(questionAnswer, { client_key: KEY("T"), question_id: q1.body.question_id, index: right });
+  const q2 = await call(questionNew, { client_key: KEY("T"), run_id: h.body.run_id });
+  assert.equal(q2.body.index, 2);
+  assert.equal(q2.body.run_score, hit.body.points, "the score so far is read from the server");
+  // Only its own key can resume it.
+  assert.equal((await call(questionNew, { client_key: KEY("U"), run_id: h.body.run_id })).status, 404);
+  // Run to the end: a finished run is reported, and its last answer reads back.
+  let last = q2.body;
+  for (let i = 2; i <= 10; i++) {
+    const q = i === 2 ? q2.body : (await call(questionNew, { client_key: KEY("T"), run_id: h.body.run_id })).body;
+    await call(questionAnswer, { client_key: KEY("T"), question_id: q.question_id, index: 0 });
+    last = q;
+  }
+  const over = await call(questionNew, { client_key: KEY("T"), run_id: h.body.run_id });
+  assert.equal(over.status, 409);
+  assert.equal(over.body.error, "run_over", "the host shows the final standings");
+  const score = db.runs.find((r) => r.id === h.body.run_id).score;
+  const back = await call(questionAnswer, { client_key: KEY("T"), question_id: last.question_id, index: 0 });
+  assert.equal(back.body.run_score, score, "the final score reads back from its last question");
+  // An expired run is refused, and the client falls back to an unranked lobby.
+  const old = await call(runNew, { client_key: KEY("V"), race: true });
+  db.runs.find((r) => r.id === old.body.run_id).created_at = new Date(Date.now() - 61 * 60000).toISOString();
+  const gone = await call(questionNew, { client_key: KEY("V"), run_id: old.body.run_id });
+  assert.equal(gone.status, 410);
+  assert.equal(gone.body.error, "run_expired");
+});
+
+await test("seats are not double counted: a full match takes every member back and nobody else", async () => {
+  const h = await call(runNew, { client_key: KEY("F"), race: true });
+  const id = h.body.race_id;
+  const members = "abcdefg";
+  for (const c of members) assert.equal((await call(runNew, { client_key: KEY(c), race_id: id })).status, 200);
+  assert.equal(db.runs.filter((r) => r.race_id === id).length, 8, "the host and seven guests fill it");
+  // Everyone reloads and joins again, twice: still eight rows, same runs.
+  const before = db.runs.filter((r) => r.race_id === id).map((r) => r.id).sort();
+  for (let round = 0; round < 2; round++) {
+    for (const c of members) {
+      const r = await call(runNew, { client_key: KEY(c), race_id: id });
+      assert.equal(r.status, 200, `${c} came back`);
+    }
+  }
+  assert.deepEqual(db.runs.filter((r) => r.race_id === id).map((r) => r.id).sort(), before, "no new rows, no row lost");
+  assert.equal((await call(runNew, { client_key: KEY("q"), race_id: id })).body.error, "match_full", "a ninth is still refused");
+  // Many tabs rejoining at once do not trip the tie rule on each other.
+  const burst = await Promise.all(members.split("").map((c) => call(runNew, { client_key: KEY(c), race_id: id })));
+  assert.ok(burst.every((r) => r.status === 200));
+  assert.equal(db.runs.filter((r) => r.race_id === id).length, 8);
+});
+
+await test("a late answer is still a miss after a reload: the question keeps its own clock", async () => {
+  const h = await call(runNew, { client_key: KEY("L"), race: true });
+  const id = h.body.race_id;
+  const mine = await call(runNew, { client_key: KEY("l"), race_id: id });
+  await call(questionNew, { client_key: KEY("L"), run_id: h.body.run_id });
+  const q = await call(questionNew, { client_key: KEY("l"), run_id: mine.body.run_id, race_id: id });
+  // The page reloads, joins again and asks again 30 seconds later.
+  db.questions.find((x) => x.id === q.body.question_id).created_at = new Date(Date.now() - 30000).toISOString();
+  const rejoined = await call(runNew, { client_key: KEY("l"), race_id: id });
+  assert.equal(rejoined.body.run_id, mine.body.run_id);
+  const again = await call(questionNew, { client_key: KEY("l"), run_id: rejoined.body.run_id, race_id: id });
+  assert.equal(again.body.question_id, q.body.question_id, "the same question, its clock not restarted");
+  assert.ok(Date.now() - Date.parse(db.questions.find((x) => x.id === q.body.question_id).created_at) >= 29000, "served 30 s ago, as before the reload");
+  const right = db.questions.find((x) => x.id === q.body.question_id).answer_index;
+  const late = await call(questionAnswer, { client_key: KEY("l"), question_id: again.body.question_id, index: right });
+  assert.equal(late.status, 200);
+  assert.equal(db.runs.find((r) => r.id === mine.body.run_id).score, 0, "right answer, too late: a miss");
+  assert.equal(db.questions.find((x) => x.id === q.body.question_id).correct, false);
 });
 
 console.error = origError;

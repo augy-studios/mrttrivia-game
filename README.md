@@ -71,12 +71,23 @@ strangers who are searching too, then plays a party quiz over the same
 peer to peer pairing as a hosted party (STUN, with the Cloudflare TURN relay
 as fallback). Controller mode is for your own phone and has no matchmaking.
 
-- A reload brings the match back. The tab remembers it for 15 minutes
-  (session storage). The host reopens the same code as an ordinary party,
-  with a note saying so; the host starts it by hand and nobody is searched
-  for again. A guest on `/join` rejoins the same code, retrying every 2 s for
-  20 s while the host reloads too. Leaving, being removed, or a failed
-  rejoin forgets the match. A game in progress comes back as a lobby.
+- A reload brings the match back, and a ranked match stays ranked. The tab
+  remembers it for 15 minutes (session storage). The host reopens the same
+  code, with a note saying so; nobody is searched for again. It also keeps the
+  match's `race_id`, its own run id and the party scores, and carries straight
+  on with the same ranked run: no new run, no new race. It asks that run for
+  its question (the unanswered one, with the time it had left, or the next
+  one if it had answered), takes its own score from the server, and shows the
+  final standings if the run was already over. If the run has expired or the
+  server no longer has it, the match comes back as an "Unranked" lobby and
+  says why. A guest on `/join` rejoins the same code, retrying every 2 s for
+  20 s while the host reloads too, and asks for the match again with the
+  same `race_id`: the server hands back this browser's own run (same
+  `client_key`, so no second seat and no duplicate) with how many questions
+  it has answered, which stay as recorded, and play carries on from the
+  current question. An answer more than 22 s after its question was served is
+  still a miss. Leaving, being removed, or a failed rejoin forgets the match.
+  A manual party in progress still comes back as a lobby.
 - The player picks a match size, 2 to 8 including themselves (a party seats
   eight; the host's screen plays as one of them). Only players who picked the
   same size are matched.

@@ -8,17 +8,19 @@
 //   { client_key, race_id } -> { run_id, question_count, race_id }
 //     A guest takes a run of its own in that match. Its questions are copies
 //     of the host's (see question/new.js). Asking again from the same browser
-//     gives the same run back. _lib/race.js has the join rules.
+//     gives the same run back (a reload rejoins its own run, takes no second
+//     seat), now with where it stands: answered, run_score, finished.
+//     _lib/race.js has the join rules.
 //
 // Solo calls send neither, so they work before migrations/007 is applied.
 
 import { randomInt, randomUUID } from "node:crypto";
 import { clientKey, endpoint, HttpError, uuid } from "../_lib/http.js";
-import { holdsSeat, planJoin } from "../_lib/race.js";
+import { holdsSeat, planJoin, progressOf } from "../_lib/race.js";
 import { QUESTION_COUNT } from "../_lib/game.js";
 import { rest, rpc } from "../_lib/supabase.js";
 
-const RACE_RUNS = "id,client_key,question_count,created_at";
+const RACE_RUNS = "id,client_key,question_count,created_at,answered,score,finished";
 
 // A guest's own run in a match, with the host's question count.
 async function joinRace(key, value) {
@@ -26,7 +28,9 @@ async function joinRace(key, value) {
 
   const rows = (await rest(`mrtfacts_runs?race_id=eq.${raceId}&select=${RACE_RUNS}&order=created_at.asc,id.asc&limit=12`)) ?? [];
   const plan = planJoin(rows, key, Date.now());
-  if (plan.existing) return { run_id: plan.existing.id, question_count: plan.existing.question_count, race_id: raceId };
+  if (plan.existing) {
+    return { run_id: plan.existing.id, question_count: plan.existing.question_count, race_id: raceId, ...progressOf(plan.existing) };
+  }
 
   const [run] = await rest("mrtfacts_runs", {
     method: "POST",
@@ -41,7 +45,7 @@ async function joinRace(key, value) {
     await rest(`mrtfacts_runs?id=eq.${run.id}`, { method: "DELETE" });
     throw new HttpError(409, "match_full", "That match is full.");
   }
-  return { run_id: run.id, question_count: run.question_count, race_id: raceId };
+  return { run_id: run.id, question_count: run.question_count, race_id: raceId, ...progressOf(run) };
 }
 
 export default endpoint("POST", async ({ bot, body }) => {

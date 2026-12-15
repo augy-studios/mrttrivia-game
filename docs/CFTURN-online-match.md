@@ -283,8 +283,11 @@ The pattern (first built for the 2048, Memory and Wordle ranked races):
   on it is an ordinary party: no auto-start and no matchmaking.
 - **Guest after a reload.** It rejoins the same code with the same 2 s / 20 s
   retry. On failure it shows the normal error and clears the key.
-- **Ranked runs.** A rejoining guest gets its same run back where the server
-  supports it. Where it can't (MRT Trivia), the reopened party is unranked.
+- **Ranked runs.** A rejoining guest gets its same run back (MRT Trivia: the
+  same `client_key` and `race_id` return the same run, with how many questions
+  it has answered). A host that reloads keeps its `race_id` and run id in the
+  match record and carries on with that run. If the run has expired the match
+  returns as an Unranked lobby.
 - **No new search.** A reload never starts a new matchmaking search.
 
 ## Live chat

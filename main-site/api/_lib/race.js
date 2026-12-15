@@ -17,20 +17,21 @@ export const MATCH_MAX_PLAYERS = 8;
 export const MATCH_FRESH_MS = 10 * 60 * 1000;
 
 // `rows` are the match's runs, oldest first:
-// { id, client_key, question_count, created_at }.
+// { id, client_key, question_count, created_at, answered, score, finished }.
 // Returns { existing } when this client already has a run in the match (a
-// reload asking again gets the same one back), or { question_count } for a new
+// reload asking again gets the same one back, whatever the match's age: that
+// is a seat it already holds, not a new join), or { question_count } for a new
 // run copied from the host's.
 export function planJoin(rows, key, now) {
   if (!rows.length) throw new HttpError(404, "no_match", "That match does not exist.");
+
+  const mine = rows.find((row) => row.client_key === key);
+  if (mine) return { existing: mine };
 
   const [host] = rows;
   if (now - Date.parse(host.created_at) > MATCH_FRESH_MS) {
     throw new HttpError(410, "match_over", "That match started too long ago to join.");
   }
-
-  const mine = rows.find((row) => row.client_key === key);
-  if (mine) return { existing: mine };
 
   if (rows.length >= MATCH_MAX_PLAYERS) throw new HttpError(409, "match_full", "That match is full.");
   return { question_count: host.question_count };
@@ -41,4 +42,10 @@ export function planJoin(rows, key, now) {
 // takes its row back out.
 export function holdsSeat(rows, id) {
   return rows.slice(0, MATCH_MAX_PLAYERS).some((row) => row.id === id);
+}
+
+// Where a run stands, for a player coming back to it after a reload: how many
+// of its questions are answered, its score so far and whether it is over.
+export function progressOf(row) {
+  return { answered: row.answered ?? 0, run_score: row.score ?? 0, finished: row.finished === true };
 }

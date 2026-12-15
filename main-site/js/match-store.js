@@ -15,3 +15,27 @@ export function freshMatch(saved, now = Date.now(), role = null) {
   if (role && saved.role !== role) return null;
   return saved;
 }
+
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+// The ranked game the host's tab saved with its match (see saveRanked in
+// js/host.js), if it is well formed, else null. A reload hands it back to
+// resumeRanked, which asks the server where the host's own run stands.
+// `cleanName` tidies a player's name.
+export function validRanked(r, { total = 10, maxPlayers = 8, cleanName = (n) => String(n ?? "") } = {}) {
+  if (!r || typeof r !== "object") return null;
+  if (typeof r.race !== "string" || !ID.test(r.race) || typeof r.run !== "string" || !ID.test(r.run)) return null;
+  return {
+    race: r.race,
+    run: r.run,
+    index: Number.isInteger(r.index) ? Math.max(0, Math.min(total, r.index)) : 0,
+    qid: typeof r.qid === "string" ? r.qid : null,
+    shownAt: Number.isFinite(r.shownAt) ? r.shownAt : 0,
+    phase: typeof r.phase === "string" ? r.phase : "question",
+    runScore: Number.isFinite(r.runScore) ? r.runScore : 0,
+    players: (Array.isArray(r.players) ? r.players : [])
+      .filter((p) => p && typeof p.seat === "string" && Number.isFinite(p.score))
+      .slice(0, maxPlayers)
+      .map((p) => ({ seat: p.seat, name: cleanName(p.name), score: Math.max(0, Math.min(1e6, p.score)) })),
+  };
+}

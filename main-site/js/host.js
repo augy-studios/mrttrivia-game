@@ -6,7 +6,7 @@ import { api, clientKey } from "./api.js";
 import { gameAction, gameView, onGameChange, resumeGame, suspendGame } from "./game.js";
 import { Host, PROTOCOL_VERSION, generateCode, hiddenIdOf, isValidCode, seatOf } from "./p2p.js";
 import { MatchSearch, formatWait } from "./matchmaking.js";
-import { freshMatch } from "./match-store.js";
+import { freshMatch, validRanked } from "./match-store.js";
 import { chatLink, chatReceive, chatReset, chatSlow, initChat } from "./chat.js";
 import { loadBannedIds, makeChatRelay, saveBannedIds } from "./chat-relay.js";
 import { getSettings } from "./settings.js";
@@ -77,6 +77,9 @@ let startError = "";
 let reopened = null;
 let reopenTimer = null;
 let reopenTries = 0;
+// The ranked game a reload interrupted, waiting for the code to be registered
+// before it is picked up again (see resumeRanked).
+let pendingResume = null;
 // Does the host answer too, on this screen? Always in an online match. In a
 // manual party it is the lobby toggle, and the host then takes one of the
 // MAX_PARTY seats, so at most MAX_PARTY - 1 phones.
@@ -120,6 +123,37 @@ function forgetMatch() {
   }
 }
 
+// A ranked match's own state goes in the same record, so a reload can pick
+// the game up where this host's run is: the match and run ids, the question
+// on screen, and the party scores. Session storage of this tab only; none of
+// it is sent anywhere.
+function saveRanked() {
+  if (!game.raceId || !game.runId) return;
+  const saved = readMatch();
+  if (saved?.role !== "host") return;
+  const list = [...players.values()].slice(0, MAX_PARTY).map((p) => ({ seat: p.seat, name: p.name, score: p.score }));
+  rememberMatch({
+    ...saved,
+    ranked: {
+      race: game.raceId,
+      run: game.runId,
+      index: game.index,
+      qid: game.question?.question_id ?? null,
+      shownAt: game.shownAt,
+      phase: game.phase,
+      runScore: game.runScore,
+      players: list,
+    },
+  });
+}
+
+function forgetRanked() {
+  const saved = readMatch();
+  if (saved?.role !== "host" || !saved.ranked) return;
+  const { ranked, ...rest } = saved;
+  rememberMatch(rest);
+}
+
 /* ---- the party ---- */
 
 // Players by seat id: the guest's stable seat, or its peer id without one. A
@@ -143,6 +177,7 @@ function freshGame() {
     token: 0, // bumped to drop the results of anything still in flight
     runId: null,
     raceId: null, // the ranked match this round is, or null: unranked
+    runScore: 0, // this host's own run's score, as the server last said
     submit: { state: "idle", text: "" }, // this device's own score going on the board
     index: 0,
     question: null,
@@ -306,7 +341,7 @@ async function fetchQuestion() {
     // match opens a ranked one; if that fails for any reason but being offline
     // (the migration is not applied yet), the match is played unranked.
     let run;
-    if (online) {
+    if (online || reopened?.ranked) {
       try {
         run = await api.newMatchRun();
       } catch (err) {
@@ -326,22 +361,26 @@ async function fetchQuestion() {
   if (token !== game.token) return;
   // Retrying a question that was already showing keeps its number.
   game.index = game.phase === "question" ? game.index : game.index + 1;
+  game.runScore = q.run_score ?? game.runScore;
   showQuestion(q);
 }
 
-function showQuestion(q) {
+// `elapsed`: how long the question has already been up, for one a reload
+// brought back, so its clock is the one the server's runs are keeping.
+function showQuestion(q, elapsed = 0) {
   game.question = q;
   game.phase = "question";
   game.closing = false;
   game.answer = null;
   game.fact = null;
-  game.shownAt = Date.now();
+  game.shownAt = Date.now() - elapsed;
   clearTimeout(game.advance);
   game.advance = null;
   for (const player of players.values()) resetRound(player);
   clearTimeout(game.clock);
-  game.clock = setTimeout(closeQuestion, QUESTION_MS);
+  game.clock = setTimeout(closeQuestion, Math.max(0, QUESTION_MS - elapsed));
   restartClockBar();
+  saveRanked();
   renderParty();
   broadcast();
 }
@@ -391,6 +430,7 @@ async function settle() {
   if (token !== game.token) return;
   game.answer = result.answer_index;
   game.fact = typeof result.fact === "string" ? result.fact : "";
+  if (game.raceId && Number.isFinite(result.run_score)) game.runScore = result.run_score;
   for (const player of players.values()) {
     const right = player.answered && player.chosen === game.answer;
     player.correct = player.answered ? right : null;
@@ -400,6 +440,7 @@ async function settle() {
   game.phase = "reveal";
   game.advanceAt = Date.now() + REVEAL_MS;
   game.advance = setTimeout(advance, REVEAL_MS);
+  saveRanked();
 }
 
 // The host's own run goes on the leaderboard under its saved name, like a solo
@@ -438,12 +479,102 @@ function advance() {
   game.advance = null;
   if (game.index >= TOTAL) {
     game.phase = "final";
+    saveRanked();
     renderParty();
     broadcast();
     if (game.raceId && localPlayer() && getSettings().auto_submit && getSettings().name) submitOwn(true);
     return;
   }
   step(fetchQuestion);
+}
+
+/* ---- a ranked game a reload interrupted ---- */
+
+// The host's own run is still on the server, so nothing is opened again: no
+// new run, no new race. It asks that run for its question, which is the one
+// left unanswered, or the next one if the host had answered it. A question
+// that is the same one as before the reload keeps the time it had left, so
+// the guests' own clocks (they started when each copied it) and the host's
+// agree. The host's score is the run's, as the server reports it; the guests
+// come back with the scores the host had stored, on the same seats.
+async function resumeRanked(saved) {
+  game.raceId = saved.race;
+  game.runId = saved.run;
+  game.index = saved.index;
+  for (const p of saved.players) {
+    if (p.seat === LOCAL_SEAT || players.has(p.seat)) continue;
+    const player = { seat: p.seat, cid: `p${nextCid++}`, name: p.name || `Player ${players.size + 1}`, score: p.score, connected: false, peer: null };
+    resetRound(player);
+    players.set(p.seat, player);
+  }
+  renderParty();
+  step(async () => {
+    const token = game.token;
+    let q;
+    try {
+      q = await api.nextQuestion(saved.run);
+    } catch (err) {
+      if (token !== game.token) return;
+      if (err.code === "run_over") {
+        await showFinalAgain(saved);
+        return;
+      }
+      if (GONE.has(err.code)) {
+        dropRanked();
+        return;
+      }
+      throw err;
+    }
+    if (token !== game.token) return;
+    const me = players.get(LOCAL_SEAT);
+    if (me) me.score = q.run_score ?? me.score;
+    game.runScore = q.run_score ?? 0;
+    game.index = q.index;
+    const same = q.question_id === saved.qid;
+    showQuestion(q, same ? Math.max(0, Date.now() - saved.shownAt) : 0);
+  });
+}
+
+// The host's run is over: its last answer was in before the reload. Show the
+// final standings, with the host's score read back from the server.
+async function showFinalAgain(saved) {
+  const token = game.token;
+  let score = saved.runScore;
+  if (saved.qid) {
+    try {
+      // Already answered, so this only reads back what was recorded.
+      score = (await api.answer(saved.qid, 0)).run_score ?? score;
+    } catch {
+      // The score as of the last answer this page saw.
+    }
+  }
+  if (token !== game.token) return;
+  const me = players.get(LOCAL_SEAT);
+  if (me) me.score = score;
+  game.runScore = score;
+  game.index = TOTAL;
+  game.phase = "final";
+  saveRanked();
+  renderParty();
+  broadcast();
+  if (localPlayer() && getSettings().auto_submit && getSettings().name) submitOwn(true);
+}
+
+// The host's run is gone (expired, or the server no longer has it): there is
+// nothing to carry on, and the match cannot honestly stay ranked. It goes back
+// to a lobby, labelled "Unranked", on the same code; Start plays a fresh game.
+function dropRanked() {
+  forgetRanked();
+  if (reopened) {
+    reopened.ranked = false;
+    reopened.unranked = true;
+  }
+  resetGame();
+  for (const player of players.values()) {
+    player.score = 0;
+    resetRound(player);
+  }
+  renderParty();
 }
 
 function beginGame() {
@@ -699,6 +830,12 @@ function onStatus({ detail }) {
   }
   status = detail;
   render();
+  // The code is registered: pick the interrupted ranked game up, once.
+  if (pendingResume && (detail.status === "waiting" || detail.status === "connected")) {
+    const saved = pendingResume;
+    pendingResume = null;
+    resumeRanked(saved);
+  }
 }
 
 /* ---- hosting ---- */
@@ -748,7 +885,8 @@ async function startHosting(chosen, matched = null, resume = null, sameCode = fa
     // the host plays, as in every online match.
     hostPlays = true;
     code = resume.code;
-    reopened = { code, settings: resume.settings ?? null };
+    pendingResume = validRanked(resume.ranked, { total: TOTAL, maxPlayers: MAX_PARTY, cleanName });
+    reopened = { code, settings: resume.settings ?? null, ranked: Boolean(pendingResume), unranked: false };
   } else {
     reopened = null;
     hostPlays = mode === "party" && store.get(PLAY_KEY) !== "0";
@@ -798,6 +936,7 @@ function stopHosting() {
   if (online) clearTimeout(online.timer);
   online = null;
   reopened = null;
+  pendingResume = null;
   reopenTries = 0;
   clearTimeout(reopenTimer);
   forgetMatch();
@@ -834,7 +973,7 @@ function retryReopen() {
   render();
   clearTimeout(reopenTimer);
   reopenTimer = setTimeout(() => {
-    if (!host && mode === "party" && reopened) startHosting("party", null, reopened);
+    if (!host && mode === "party" && reopened) startHosting("party", null, { ...reopened, ranked: readMatch()?.ranked });
   }, REOPEN_RETRY_MS);
 }
 
@@ -849,6 +988,7 @@ async function restartWithFreshCode() {
   status = { status: "connecting" };
   chatReset();
   reopened = null;
+  pendingResume = null;
   forgetMatch();
   store.remove(CODE_KEY);
   if (was === "party") {
@@ -1050,6 +1190,9 @@ function statusText() {
 }
 
 function reopenedText() {
+  if (reopened.unranked) {
+    return `Reopened your online match as an Unranked party: its ranked game had expired. Players can rejoin with code ${reopened.code}.`;
+  }
   return `Reopened your online match: players can rejoin with code ${reopened.code}.`;
 }
 
@@ -1203,9 +1346,11 @@ function renderParty() {
   const reveal = phase === "reveal";
   const final = phase === "final";
 
+  // An online match, or one a reload brought back while it was still ranked.
+  const match = Boolean(online || (reopened && game.raceId));
   const rank = online && lobby ? "" : game.raceId ? " · Ranked" : " · Unranked";
-  const tag = online ? `Online match${rank}` : "Party";
-  $("partyProgress").textContent = lobby ? tag : final ? "Game over" : `${online ? `Online match${rank} · ` : ""}Question ${game.index} of ${TOTAL}`;
+  const tag = match ? `Online match${rank}` : reopened?.unranked ? "Party · Unranked" : "Party";
+  $("partyProgress").textContent = lobby ? tag : final ? "Game over" : `${match ? `Online match${rank} · ` : ""}Question ${game.index} of ${TOTAL}`;
   $("partyTitle").textContent = lobby ? "Waiting for players" : final ? "Final standings" : game.question.prompt;
   show("partyReopen", lobby && Boolean(reopened));
   if (reopened) $("partyReopen").textContent = reopenedText();
@@ -1237,7 +1382,7 @@ function renderParty() {
     $("partySubmitMsg").textContent = s.text;
   }
   $("partyNote").textContent =
-    online && (game.raceId || lobby)
+    (match && game.raceId) || (online && lobby)
       ? "Ranked: every player's own game can go on the leaderboard. Your standings here are for the match."
       : online && !lobby
         ? "Unranked this time: the leaderboard could not be reached for this match."

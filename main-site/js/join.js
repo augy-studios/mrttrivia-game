@@ -497,7 +497,7 @@ const RACE_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function freshRank() {
-  return { race: null, runId: null, joining: null, failed: false, cur: null, submit: { state: "idle", text: "" } };
+  return { race: null, runId: null, done: 0, joining: null, failed: false, cur: null, submit: { state: "idle", text: "" } };
 }
 let rk = freshRank();
 
@@ -522,8 +522,10 @@ function trackRanked(s) {
 
 async function joinRanked(r) {
   try {
+    // The same run again after a reload (same client_key), with how far it got.
     const run = await api.joinMatchRun(r.race);
     r.runId = run.run_id;
+    r.done = Number.isInteger(run.answered) ? run.answered : 0;
   } catch {
     // Full, too late, or the leaderboard not set up: played unranked.
     rankFailed(r);
@@ -531,13 +533,20 @@ async function joinRanked(r) {
 }
 
 // This run's copy of the host's question number `index`. Questions this run
-// was left holding from before a reload are given up as misses.
+// was left holding from before a reload are given up as misses; one it already
+// answered (r.done, from the join) is left as recorded.
 function startRankedQuestion(r, q, index) {
   const cur = { q, id: null, answered: false, answering: null, settled: false, done: null, ready: null };
   r.cur = cur;
   cur.ready = (async () => {
     await r.joining;
     if (r.failed || !r.runId) return null;
+    // Answered before a reload: it stays as recorded. Asking for the next
+    // question now would start its clock early, so leave it be.
+    if (r.done >= index) {
+      cur.answered = true;
+      return null;
+    }
     for (let tries = 0; tries < 8 && !r.failed; tries++) {
       try {
         const view = await api.nextQuestion(r.runId, r.race);
@@ -561,7 +570,7 @@ function startRankedQuestion(r, q, index) {
 function rankedTap(index) {
   const r = rk;
   const cur = r.cur;
-  if (!r.race || r.failed || !cur || cur.q !== snapshot?.q) return;
+  if (!r.race || r.failed || !cur || cur.q !== snapshot?.q || cur.answered) return;
   cur.answering = (async () => {
     const id = await cur.ready;
     if (!id) return;
