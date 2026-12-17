@@ -6,7 +6,7 @@ import { api, clientKey } from "./api.js";
 import { gameAction, gameView, onGameChange, resumeGame, suspendGame } from "./game.js";
 import { Host, PROTOCOL_VERSION, generateCode, isValidCode, seatOf } from "./p2p.js";
 import { MatchSearch, formatWait } from "./matchmaking.js";
-import { freshMatch, validRanked } from "./match-store.js";
+import { freshMatch, freshReload, packReload, validRanked } from "./match-store.js";
 import { chatLink, chatReceive, chatReset, chatSlow, initChat } from "./chat.js";
 import { loadBannedIds, makeChatRelay, saveBannedIds } from "./chat-relay.js";
 import { getSettings } from "./settings.js";
@@ -14,6 +14,7 @@ import { escapeHtml, hydrateIcons, openModal } from "./ui.js";
 
 const CODE_KEY = "mrttrivia.hostCode";
 const MODE_KEY = "mrttrivia.hostMode";
+const RELOAD_KEY = "mrttrivia.hostReload"; // session: mode and code to host again after a reload
 const PLAY_KEY = "mrttrivia.hostPlays"; // "0" when the host only shows the screen
 const MODES = new Set(["controller", "party"]);
 
@@ -77,6 +78,7 @@ let startError = "";
 let reopened = null;
 let reopenTimer = null;
 let reopenTries = 0;
+let reopenedPlain = false; // an ordinary game reopened after a reload
 let sameCodeResume = false; // hosting again on the code from before a reload
 // The ranked game a reload interrupted, waiting for the code to be registered
 // before it is picked up again (see resumeRanked).
@@ -873,6 +875,7 @@ const sessionStore = {
 async function startHosting(chosen, matched = null, resume = null, sameCode = false) {
   if (host || !MODES.has(chosen)) return;
   sameCodeResume = sameCode && !matched && !resume;
+  reopenedPlain = sameCodeResume;
   clearFind();
   mode = chosen;
   startError = "";
@@ -958,6 +961,8 @@ function stopHosting() {
   reopenTries = 0;
   clearTimeout(reopenTimer);
   forgetMatch();
+  sessionStore.remove(RELOAD_KEY);
+  reopenedPlain = false;
   saveBannedIds(sessionStore, []);
   const old = host;
   host = null;
@@ -1017,6 +1022,7 @@ async function restartWithFreshCode() {
   reopened = null;
   pendingResume = null;
   forgetMatch();
+  sessionStore.remove(RELOAD_KEY);
   store.remove(CODE_KEY);
   if (was === "party") {
     resetGame();
@@ -1216,6 +1222,11 @@ function statusText() {
   }
 }
 
+function reopenNote() {
+  if (reopened) return reopenedText();
+  return reopenedPlain ? `Reopened your game. Players can rejoin with code ${code}.` : "";
+}
+
 function reopenedText() {
   if (reopened.unranked) {
     return `Reopened your online match as an Unranked party: its ranked game had expired. Players can rejoin with code ${reopened.code}.`;
@@ -1265,14 +1276,14 @@ function renderModal() {
     }
   }
   const tag = $("togetherOnline");
-  tag.classList.toggle("hidden", !online && !reopened);
+  tag.classList.toggle("hidden", !online && !reopened && !reopenedPlain);
   $("togetherJoin").classList.toggle("hidden", Boolean(online));
   $("togetherNewBtn").classList.toggle("hidden", Boolean(online));
   if (online) {
     const text = settingsText(online.settings);
     tag.textContent = `Online match${text ? `: ${text}` : ""}. ${connectedPlayers().length} of ${online.size} here.`;
-  } else if (reopened) {
-    tag.textContent = reopenedText();
+  } else if (reopened || reopenedPlain) {
+    tag.textContent = reopenNote();
   }
   const hint = $("togetherHint");
   const text = startError || (!navigator.onLine ? "Pairing needs a connection, and you look offline." : "");
@@ -1379,8 +1390,8 @@ function renderParty() {
   const tag = match ? `Online match${rank}` : reopened?.unranked ? "Party · Unranked" : "Party";
   $("partyProgress").textContent = lobby ? tag : final ? "Game over" : `${match ? `Online match${rank} · ` : ""}Question ${game.index} of ${TOTAL}`;
   $("partyTitle").textContent = lobby ? "Waiting for players" : final ? "Final standings" : game.question.prompt;
-  show("partyReopen", lobby && Boolean(reopened));
-  if (reopened) $("partyReopen").textContent = reopenedText();
+  show("partyReopen", lobby && Boolean(reopened || reopenedPlain));
+  if (reopened || reopenedPlain) $("partyReopen").textContent = reopenNote();
   show("partyJoin", lobby && !online);
   if (lobby && !online) renderJoin($("partyJoin"));
   show("partyClock", live);
@@ -1455,6 +1466,10 @@ function render() {
 function onPageHide() {
   // A reload is not a goodbye: the guests rejoin the same code.
   host?.send({ type: "host-reload" });
+  // Kept for this tab's reload only when there is a guest or a game.
+  if (host && mode && (guestCount() > 0 || (mode === "party" && game.phase !== "lobby"))) {
+    sessionStore.set(RELOAD_KEY, packReload(mode, code));
+  } else sessionStore.remove(RELOAD_KEY);
 }
 
 function onBeforeUnload(event) {
@@ -1547,6 +1562,11 @@ export function initHost() {
     startHosting("party", null, match);
     return;
   }
-  const saved = store.get(MODE_KEY);
-  if (MODES.has(saved)) startHosting(saved, null, null, true);
+  // An ordinary game: the same code again, from this tab's reload record.
+  const again = freshReload(sessionStore.get(RELOAD_KEY));
+  sessionStore.remove(RELOAD_KEY);
+  if (again && isValidCode(again.code)) {
+    store.set(CODE_KEY, again.code);
+    startHosting(again.mode, null, null, true);
+  }
 }

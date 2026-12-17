@@ -39,3 +39,22 @@ export function validRanked(r, { total = 10, maxPlayers = 8, cleanName = (n) => 
       .map((p) => ({ seat: p.seat, name: cleanName(p.name), score: Math.max(0, Math.min(1e6, p.score)) })),
   };
 }
+
+// What a hosting tab keeps for its own reload: the mode and the code to host
+// again on. Same 15 minute limit as a match; anything else is null.
+export function packReload(mode, code, now = Date.now()) {
+  return JSON.stringify({ mode, code, at: now });
+}
+
+export function freshReload(raw, now = Date.now()) {
+  let r;
+  try {
+    r = JSON.parse(raw ?? "null");
+  } catch {
+    return null;
+  }
+  if (!r || typeof r !== "object" || typeof r.code !== "string" || typeof r.at !== "number") return null;
+  if (r.mode !== "controller" && r.mode !== "party") return null;
+  const age = now - r.at;
+  return age < -60000 || age > MATCH_MAX_AGE_MS ? null : r;
+}
