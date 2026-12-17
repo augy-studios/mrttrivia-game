@@ -251,6 +251,18 @@ export function seatOf(metadata) {
   return typeof seat === "string" && /^[A-Za-z0-9_-]{8,40}$/.test(seat) ? seat : null;
 }
 
+// Whether a newcomer asking for `seat` may be seated, given the seats of the
+// links already held (null for a link with none). The same seat is a
+// reconnect and replaces its own old link; anybody else is `full` once the
+// seats are taken. `reserved` is the seat a single-guest host keeps for its
+// guest while that guest's link is down: a stranger does not get it either.
+export function seatDecision({ maxGuests, heldSeats, seat, reserved = null }) {
+  const others = heldSeats.filter((s) => !(seat && s === seat)).length;
+  if (others >= maxGuests) return "full";
+  if (maxGuests === 1 && reserved && seat !== reserved) return "full";
+  return "seat";
+}
+
 export class Host extends Connection {
   // The hidden ids of removed players, for the host to keep across a reload.
   bannedIds() {
@@ -274,6 +286,12 @@ export class Host extends Connection {
     this.banned = new Set(); // peer ids, "seat:<id>" and "hid:<id>" the host removed
     this.pending = new Map(); // peer id -> { link, timer }: open, but no hello yet
     this.hids = new Map(); // peer id -> hidden player id from its hello; never leaves the host
+    // Set by the owner: false by default. With one guest, true keeps the
+    // seat for the guest who held it, even while its link is down.
+    this.holdSeat = false;
+    this.reserved = null; // the seat of the single guest seated last
+    // Set by the owner: (seat) -> false when the app has no room for it.
+    this.canSeat = null;
   }
 
   isBanned(peer, seat, hid) {
@@ -367,20 +385,21 @@ export class Host extends Connection {
   // The guest's hello passed: now it takes a seat.
   admit(link, hid) {
     const seat = seatOf(link.metadata);
-    if (this.maxGuests === 1) {
-      // The newcomer replaces the incumbent.
-      for (const old of [...this.links.values()]) this.drop(old);
-    } else {
-      // The same seat coming back (a reload, a new peer id) replaces its old
-      // link rather than taking a second seat.
-      if (seat) {
-        for (const old of [...this.links.values()]) if (seatOf(old.metadata) === seat) this.drop(old, true);
-      }
-      if (this.links.size >= this.maxGuests) {
-        this.refuse(link, "full");
-        return false;
-      }
+    const heldSeats = [...this.links.values()].map((l) => seatOf(l.metadata));
+    const reserved = this.holdSeat ? this.reserved : null;
+    const full =
+      seatDecision({ maxGuests: this.maxGuests, heldSeats, seat, reserved }) === "full" ||
+      (this.canSeat && !this.canSeat(seat ?? link.peer));
+    if (full) {
+      this.refuse(link, "full");
+      return false;
     }
+    // The same seat coming back (a reload, a new peer id) replaces its old
+    // link rather than taking a second seat.
+    if (seat) {
+      for (const old of [...this.links.values()]) if (seatOf(old.metadata) === seat) this.drop(old, true);
+    }
+    if (this.maxGuests === 1) this.reserved = seat;
     this.links.set(link.peer, link);
     this.heard.set(link.peer, Date.now());
     if (hid) this.hids.set(link.peer, hid);
@@ -473,6 +492,22 @@ export class Host extends Connection {
       } catch {
         // Closed between the check and the send; its close handler reports it.
       }
+    }
+  }
+
+  // A last message to every guest, then their links close behind it. No
+  // "leave" events: the caller is the one going.
+  farewell(message) {
+    for (const link of [...this.links.values()]) {
+      this.links.delete(link.peer);
+      this.heard.delete(link.peer);
+      this.hids.delete(link.peer);
+      try {
+        link.send(message);
+      } catch {
+        // Closing it anyway.
+      }
+      link.close({ flush: true });
     }
   }
 

@@ -77,6 +77,7 @@ let startError = "";
 let reopened = null;
 let reopenTimer = null;
 let reopenTries = 0;
+let sameCodeResume = false; // hosting again on the code from before a reload
 // The ranked game a reload interrupted, waiting for the code to be registered
 // before it is picked up again (see resumeRanked).
 let pendingResume = null;
@@ -691,6 +692,8 @@ function validIndex(index, options) {
 function onInput(message, from) {
   if (typeof message.action !== "string" || !ACTIONS.has(message.action)) return;
   if (mode === "controller") {
+    // Playing now: the seat stays theirs, even if their link drops for a bit.
+    if (host) host.holdSeat = true;
     const view = gameView();
     if (message.action === "answer") {
       if (view.phase !== "question" || message.q !== view.q || !validIndex(message.index, view.options)) return;
@@ -813,7 +816,7 @@ function onStatus({ detail }) {
     failOnline("That match code was already in use. Search again.");
     return;
   }
-  if (detail.taken && reopened) {
+  if (detail.taken && (reopened || sameCodeResume)) {
     // The broker may not have let go of the code from before the reload yet.
     retryReopen();
     return;
@@ -869,6 +872,7 @@ const sessionStore = {
 // sameCode: this start is a reload bringing back the same code.
 async function startHosting(chosen, matched = null, resume = null, sameCode = false) {
   if (host || !MODES.has(chosen)) return;
+  sameCodeResume = sameCode && !matched && !resume;
   clearFind();
   mode = chosen;
   startError = "";
@@ -915,6 +919,8 @@ async function startHosting(chosen, matched = null, resume = null, sameCode = fa
   if (resume || sameCode) mine.banIds(loadBannedIds(sessionStore));
   else saveBannedIds(sessionStore, []);
   host = mine;
+  // The party has room for a seat it already knows, or one more.
+  mine.canSeat = (seat) => mode !== "party" || players.has(seat) || players.size < MAX_PARTY;
   mine.addEventListener("status", (e) => host === mine && onStatus(e));
   mine.addEventListener("message", (e) => host === mine && onMessage(e.detail));
   mine.addEventListener("join", (e) => host === mine && onJoin(e));
@@ -930,6 +936,18 @@ async function startHosting(chosen, matched = null, resume = null, sameCode = fa
   }
 }
 
+// Leaving on purpose: the guests hear it, then the links close.
+function closeHost(old) {
+  if (!old) return;
+  if (old.links.size === 0) {
+    old.close();
+    return;
+  }
+  old.farewell({ type: "bye" });
+  // A moment for the goodbyes to go out before the peer goes.
+  setTimeout(() => old.close(), 500);
+}
+
 // Stop: the code stops working at once, and the card is the solo game again.
 function stopHosting() {
   const was = mode;
@@ -943,7 +961,7 @@ function stopHosting() {
   saveBannedIds(sessionStore, []);
   const old = host;
   host = null;
-  old?.close();
+  closeHost(old);
   mode = null;
   chatReset();
   status = { status: "idle" };
@@ -960,6 +978,11 @@ function stopHosting() {
 }
 
 function retryReopen() {
+  if (reopenTries >= REOPEN_TRIES && !reopened) {
+    // A plain room: the broker never let go, so give it a fresh code.
+    restartWithFreshCode();
+    return;
+  }
   if (reopenTries >= REOPEN_TRIES) {
     startError = "Could not reopen that match. Its code is still in use.";
     stopHosting();
@@ -972,8 +995,12 @@ function retryReopen() {
   status = { status: "connecting" };
   render();
   clearTimeout(reopenTimer);
+  const again = mode;
   reopenTimer = setTimeout(() => {
-    if (!host && mode === "party" && reopened) startHosting("party", null, { ...reopened, ranked: readMatch()?.ranked });
+    if (host || !again || mode !== again) return;
+    if (reopened) {
+      if (mode === "party") startHosting("party", null, { ...reopened, ranked: readMatch()?.ranked });
+    } else startHosting(again, null, null, true);
   }, REOPEN_RETRY_MS);
 }
 
@@ -984,7 +1011,7 @@ async function restartWithFreshCode() {
   if (!was || online) return;
   const old = host;
   host = null;
-  old?.close();
+  closeHost(old);
   status = { status: "connecting" };
   chatReset();
   reopened = null;
@@ -1425,6 +1452,11 @@ function render() {
 
 /* ---- boot ---- */
 
+function onPageHide() {
+  // A reload is not a goodbye: the guests rejoin the same code.
+  host?.send({ type: "host-reload" });
+}
+
 function onBeforeUnload(event) {
   if (guestCount() === 0) return;
   // Leaving drops every phone; ask first. Nothing is sent: a reload is not a
@@ -1500,6 +1532,7 @@ export function initHost() {
   }, SNAPSHOT_MS);
 
   window.addEventListener("beforeunload", onBeforeUnload);
+  window.addEventListener("pagehide", onPageHide);
   document.addEventListener("visibilitychange", syncWakeLock);
   window.addEventListener("online", renderModal);
   window.addEventListener("offline", renderModal);

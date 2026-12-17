@@ -24,6 +24,12 @@ const MATCH_RETRY_FOR_MS = 20000;
 
 const PREFETCH_AFTER_MS = 5000;
 const STALE_AFTER_MS = 2000;
+// No snapshot for this long reads as a host that is gone.
+const HOST_GONE_MS = 6000;
+// A lost host is rejoined with these waits (the last repeats), for this long.
+const REJOIN_DELAYS = [1500, 3000, 5000];
+const REJOIN_MS = 120000;
+const REJOINING = "Host disconnected. Reconnecting.";
 const PING_EVERY_MS = 1000;
 const PENDING_TIMEOUT_MS = 3000;
 const CLOCK_TOTAL_MS = 20000;
@@ -104,6 +110,9 @@ async function loadP2p() {
 let online = null;
 let retryUntil = 0;
 let retryTimer = null;
+let rejoinUntil = 0; // Date.now() deadline while rejoining a lost host
+let rejoinTries = 0;
+let rejoinTimer = null;
 
 // "form" | "waiting" | "live" | "problem"
 let view = "form";
@@ -164,7 +173,13 @@ let attemptToken = null; // identifies the attempt waiting on the relay fetch
 let ended = ""; // "full" or "old": the host said so, so the close that follows is not a drop
 let myName = "";
 
-export async function join(input, { forceRelay = false } = {}) {
+export async function join(input, { forceRelay = false, auto = false } = {}) {
+  // A rejoin by the timer keeps its window; anything else starts fresh.
+  if (!auto) {
+    rejoinUntil = 0;
+    rejoinTries = 0;
+    clearTimeout(rejoinTimer);
+  }
   let lib;
   try {
     lib = await loadP2p();
@@ -206,7 +221,7 @@ async function attempt(nextMode) {
   guest = null;
 
   setView("waiting");
-  say(mode === "relay" ? "Trying another route..." : "Connecting...");
+  say(rejoining() ? REJOINING : mode === "relay" ? "Trying another route..." : "Connecting...");
 
   let iceServers; // undefined means STUN only
   if (mode === "relay") {
@@ -283,7 +298,7 @@ function renderStatus(detail) {
     case "connecting":
       if (view !== "live") {
         setView("waiting");
-        say(detail.relay ? "Trying another route..." : "Connecting...");
+        say(rejoining() ? REJOINING : detail.relay ? "Trying another route..." : "Connecting...");
       }
       break;
     case "connected":
@@ -291,25 +306,32 @@ function renderStatus(detail) {
       startLive(Boolean(detail.relay));
       break;
     case "dropped":
-      if (online && !ended) {
-        // The host may be reloading: keep trying for a while, as when joining.
-        retryUntil = Date.now() + MATCH_RETRY_FOR_MS;
-        stopLive();
-        setView("waiting");
-        say("Connection lost. Reconnecting to the match…");
-        clearTimeout(retryTimer);
-        retryTimer = setTimeout(() => {
-          if (online && view === "waiting") join(code);
-        }, MATCH_RETRY_EVERY_MS);
-        break;
-      }
-      showProblem("The connection dropped.", { reconnect: true });
+      lostHost();
       break;
     case "unreachable":
+      // Rejoining a lost host: the path was fine before, so try again.
+      if (rejoining()) {
+        waitToRejoin();
+        break;
+      }
+      if (rejoinUntil) {
+        rejoinUntil = 0;
+        showProblem("Lost the connection to the host.", { reconnect: true });
+        break;
+      }
       if (online) forgetMatch();
       showProblem(UNREACHABLE);
       break;
     case "error":
+      // Rejoining: nobody on that code is the host not registered again yet.
+      if (detail.type === "peer-unavailable" && rejoinUntil) {
+        if (rejoining()) waitToRejoin();
+        else {
+          rejoinUntil = 0;
+          showProblem("Lost the connection to the host.", { reconnect: true });
+        }
+        break;
+      }
       // The match's host may not have registered with the broker yet.
       if (online && detail.type === "peer-unavailable" && Date.now() < retryUntil) {
         setView("waiting");
@@ -334,12 +356,48 @@ function renderStatus(detail) {
   }
 }
 
+const rejoining = () => rejoinUntil > 0 && Date.now() < rejoinUntil;
+
+// The host is gone, reloading or silent: hang up the dead link and keep
+// rejoining the same code for a while.
+function lostHost() {
+  if (ended || !code) return;
+  const g = guest;
+  guest = null;
+  g?.close();
+  stopLive();
+  rejoinUntil ||= Date.now() + REJOIN_MS;
+  if (!rejoining()) {
+    rejoinUntil = 0;
+    showProblem("Lost the connection to the host.", { reconnect: true });
+    return;
+  }
+  waitToRejoin();
+}
+
+function waitToRejoin() {
+  setView("waiting");
+  say(REJOINING);
+  const wait = REJOIN_DELAYS[Math.min(rejoinTries, REJOIN_DELAYS.length - 1)];
+  rejoinTries += 1;
+  clearTimeout(rejoinTimer);
+  rejoinTimer = setTimeout(() => {
+    if (rejoining() && !ended && view === "waiting") join(code, { auto: true });
+  }, wait);
+}
+
 function onMessage(message) {
   if (!message || typeof message !== "object") return;
   lastHeard = Date.now();
   clearStale();
   if (message.type === "state") {
+    rejoinUntil = 0;
+    rejoinTries = 0;
     applySnapshot(message);
+  } else if (message.type === "host-reload") {
+    lostHost();
+  } else if (message.type === "bye") {
+    onKicked("The host left the game.");
   } else if (message.type === "chat") {
     if (typeof message.text === "string" && typeof message.from === "string") {
       chatReceive({ from: message.from, name: message.name, text: message.text, mine: message.mine === true });
@@ -350,8 +408,11 @@ function onMessage(message) {
     onKicked();
   } else if (message.type === "full") {
     ended = "full";
+    clearTimeout(rejoinTimer);
+    rejoinUntil = 0;
     guest?.close();
-    showForm("This session is full.");
+    guest = null;
+    showForm("This game is full.");
   } else if (message.type === "old") {
     ended = "old";
     guest?.close();
@@ -360,10 +421,12 @@ function onMessage(message) {
 }
 
 // The host removed this device: no resume, no retry, and a plain message.
-function onKicked() {
+function onKicked(text = "The host removed you from the game.") {
   ended = "kicked";
   clearTimeout(retryTimer);
+  clearTimeout(rejoinTimer);
   retryUntil = 0;
+  rejoinUntil = 0;
   guest?.close();
   guest = null;
   lsRemove(LAST_KEY);
@@ -375,7 +438,7 @@ function onKicked() {
   }
   online = null;
   chatReset();
-  showForm("The host removed you from the game.");
+  showForm(text);
 }
 
 function leave() {
@@ -384,7 +447,9 @@ function leave() {
   forgetMatch();
   online = null;
   clearTimeout(retryTimer);
+  clearTimeout(rejoinTimer);
   retryUntil = 0;
+  rejoinUntil = 0;
   const g = guest;
   guest = null;
   clearTimeout(prefetchTimer);
@@ -404,7 +469,9 @@ function leave() {
 // Back out of an attempt that has not connected, or leave the problem screen.
 function cancel() {
   clearTimeout(retryTimer);
+  clearTimeout(rejoinTimer);
   retryUntil = 0;
+  rejoinUntil = 0;
   attemptToken = null;
   clearTimeout(prefetchTimer);
   guest?.close();
@@ -457,6 +524,10 @@ function stopLive() {
 
 function checkStale() {
   if (view !== "live") return;
+  if (Date.now() - lastHeard > HOST_GONE_MS) {
+    lostHost();
+    return;
+  }
   $("staleNote").hidden = Date.now() - lastHeard < STALE_AFTER_MS;
 }
 function clearStale() {
@@ -1089,7 +1160,7 @@ async function boot() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
     if (view === "live") requestWakeLock();
-    if (guest?.status === "dropped" && code && !ended) join(code);
+    if (code && !ended && (guest?.status === "dropped" || (rejoining() && !guest))) join(code);
   });
   window.addEventListener("offline", () => {
     if (view === "form" && !$("statusLine").textContent) say(offlineHint());
